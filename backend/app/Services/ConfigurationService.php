@@ -81,6 +81,12 @@ class ConfigurationService
                 'date_format' => $all['system']['date_format'] ?? 'Y-m-d',
                 'timezone' => $all['system']['timezone'] ?? 'Africa/Nairobi',
             ],
+            'stats' => [
+                'categories' => \App\Models\Category::where('is_active', true)->whereNull('parent_id')->count(),
+                'products' => \App\Models\Product::where('is_published', true)->count(),
+                'brands' => \App\Models\Brand::where('is_active', true)->count(),
+                'stores' => \App\Models\Store::where('is_active', true)->count(),
+            ],
         ];
     }
 

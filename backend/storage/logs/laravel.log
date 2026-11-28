@@ -2328,3 +2328,6 @@ Content-Transfer-Encoding: quoted-printable
 #68 C:/xampp/htdocs/TechMart/backend/vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php(23): require_once('C://xampp//htdocs...')
 #69 {main}
 "} 
+[2026-11-28 12:00:25] local.WARNING: Inquiry mail failed for INQ-000002: Connection could not be established with host "ssl://smtp.gmail.com:465": stream_socket_client(): php_network_getaddresses: getaddrinfo for smtp.gmail.com failed: No such host is known.   
+[2026-11-28 12:26:06] local.INFO: Dispatched Admin RFQ notification email for RFQ-2026-C3QE3 to dagicreative16@gmail.com  
+[2026-11-28 12:26:08] local.INFO: Dispatched Customer RFQ confirmation email for RFQ-2026-C3QE3 to nigus2012bh@gmail.com  

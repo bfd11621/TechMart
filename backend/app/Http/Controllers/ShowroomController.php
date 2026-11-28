@@ -9,6 +9,7 @@ use App\Http\Resources\ProductResource;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Product;
+use App\Models\Store;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -33,6 +34,7 @@ class ShowroomController extends Controller
                 'categories' => Category::where('is_active', true)->whereNull('parent_id')->count(),
                 'products' => Product::where('is_published', true)->count(),
                 'brands' => Brand::where('is_active', true)->count(),
+                'stores' => Store::where('is_active', true)->count(),
             ],
         ]);
     }

@@ -30,32 +30,9 @@
             <div class="text-xs font-bold">Active brands</div>
           </div>
           <div class="rounded-xl border border-slate-200 bg-[#F4F6FA] p-4">
-            <div class="text-2xl font-black text-[#042562]">3</div>
+            <div class="text-2xl font-black text-[#042562]">{{ counts.stores }}</div>
             <div class="text-xs font-bold">Fulfillment hubs</div>
           </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="border-b border-slate-200 bg-white">
-      <div class="mx-auto grid max-w-7xl gap-8 px-4 py-14 lg:grid-cols-3">
-        <div>
-          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">About</div>
-          <h2 class="mt-1 text-2xl font-black text-[#042562]">{{ company.name || 'iRACK IT Solution' }}</h2>
-          <p class="mt-2 text-sm text-slate-600">Datacenter hardware supply and integration from our Addis Ababa office.</p>
-          <Link href="/about" class="mt-3 inline-block text-xs font-bold text-[#042562]">Company profile</Link>
-        </div>
-        <div class="rounded-2xl border border-slate-200 bg-[#F4F6FA] p-5">
-          <div class="text-xs font-bold uppercase tracking-widest text-[#E20913]">Registration</div>
-          <h2 class="mt-1 text-2xl font-black text-[#042562]">Register your company</h2>
-          <p class="mt-2 text-sm text-slate-600">Share procurement details so sales can prepare quotations.</p>
-          <Link href="/register" class="mt-3 inline-block rounded-lg bg-[#042562] px-4 py-2 text-xs font-bold uppercase text-white">Start registration</Link>
-        </div>
-        <div>
-          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">Contact</div>
-          <h2 class="mt-1 text-2xl font-black text-[#042562]">Office map</h2>
-          <p class="mt-2 text-sm text-slate-600">Wastna Commercial Building, General Wingate St, Addis Ababa.</p>
-          <div class="mt-3"><OfficeMap /></div>
         </div>
       </div>
     </section>
@@ -90,6 +67,29 @@
         <ProductCard v-for="product in products" :key="product.id" :product="product" />
       </div>
     </section>
+
+    <section class="border-t border-slate-200 bg-white">
+      <div class="mx-auto grid max-w-7xl gap-8 px-4 py-14 lg:grid-cols-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">About</div>
+          <h2 class="mt-1 text-2xl font-black text-[#042562]">{{ company.name || 'iRACK IT Solution' }}</h2>
+          <p class="mt-2 text-sm text-slate-600">Datacenter hardware supply and integration from our Addis Ababa office.</p>
+          <Link href="/about" class="mt-3 inline-block text-xs font-bold text-[#042562]">Company profile</Link>
+        </div>
+        <div class="rounded-2xl border border-slate-200 bg-[#F4F6FA] p-5">
+          <div class="text-xs font-bold uppercase tracking-widest text-[#E20913]">Registration</div>
+          <h2 class="mt-1 text-2xl font-black text-[#042562]">Register your company</h2>
+          <p class="mt-2 text-sm text-slate-600">Share procurement details so sales can prepare quotations.</p>
+          <Link href="/register" class="mt-3 inline-block rounded-lg bg-[#042562] px-4 py-2 text-xs font-bold uppercase text-white">Start registration</Link>
+        </div>
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">Contact</div>
+          <h2 class="mt-1 text-2xl font-black text-[#042562]">Office map</h2>
+          <p class="mt-2 text-sm text-slate-600">Wastna Commercial Building, General Wingate St, Addis Ababa.</p>
+          <div class="mt-3"><OfficeMap /></div>
+        </div>
+      </div>
+    </section>
   </PublicLayout>
 </template>
 
@@ -105,6 +105,6 @@ const company = computed(() => usePage().props.company || {});
 defineProps({
   categories: { type: Array, default: () => [] },
   products: { type: Array, default: () => [] },
-  counts: { type: Object, default: () => ({ categories: 0, products: 0, brands: 0 }) },
+  counts: { type: Object, default: () => ({ categories: 0, products: 0, brands: 0, stores: 0 }) },
 });
 </script>

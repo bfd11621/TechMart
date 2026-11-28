@@ -82,31 +82,31 @@
                   </span>
                 </div>
                 <span class="text-[11px] font-bold text-[#1865C0] bg-blue-50 px-2 py-0.5 rounded">
-                  3 Active Hubs
+                  {{ homeCounts.stores || 0 }} Active Hubs
                 </span>
               </div>
 
               <!-- Metrics Grid -->
               <div class="grid grid-cols-2 gap-3">
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#042562]">9</div>
+                  <div class="text-2xl font-black text-[#042562]">{{ homeCounts.categories || 0 }}</div>
                   <div class="text-xs font-bold text-slate-700">Hardware Categories</div>
                   <div class="text-[10px] text-slate-500">Servers, SAN, Switching, UPS</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#1865C0]">100%</div>
-                  <div class="text-xs font-bold text-slate-700">Factory Datasheets</div>
-                  <div class="text-[10px] text-slate-500">OEM Verified Specifications</div>
+                  <div class="text-2xl font-black text-[#1865C0]">{{ homeCounts.products || 0 }}</div>
+                  <div class="text-xs font-bold text-slate-700">Published Products</div>
+                  <div class="text-[10px] text-slate-500">Live catalog models</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#E20913]">0 min</div>
-                  <div class="text-xs font-bold text-slate-700">Instant RFQ Cart</div>
-                  <div class="text-[10px] text-slate-500">No Credit Card Required</div>
+                  <div class="text-2xl font-black text-[#E20913]">{{ homeCounts.brands || 0 }}</div>
+                  <div class="text-xs font-bold text-slate-700">Active Brands</div>
+                  <div class="text-[10px] text-slate-500">Authorized manufacturers</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#042562]">3 Hubs</div>
-                  <div class="text-xs font-bold text-slate-700">Multi-Store Stock</div>
-                  <div class="text-[10px] text-slate-500">Atomic Stock Tracking</div>
+                  <div class="text-2xl font-black text-[#042562]">{{ homeCounts.stores || 0 }}</div>
+                  <div class="text-xs font-bold text-slate-700">Fulfillment Hubs</div>
+                  <div class="text-[10px] text-slate-500">Active store locations</div>
                 </div>
               </div>
 
@@ -408,33 +408,6 @@
       </div>
     </section>
 
-    <section class="border-t border-slate-200 bg-white py-16">
-      <div class="mx-auto grid max-w-7xl gap-8 px-4 lg:grid-cols-3">
-        <div class="space-y-3">
-          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">About</div>
-          <h2 class="text-2xl font-black text-[#042562]">iRACK IT Solution</h2>
-          <p class="text-sm leading-relaxed text-slate-600">
-            We supply and integrate datacenter hardware from our office in Addis Ababa: servers, switching, storage, power, and cabinets.
-          </p>
-          <router-link to="/about" class="inline-flex text-xs font-bold uppercase tracking-wider text-[#042562]">Read the company profile</router-link>
-        </div>
-        <div class="space-y-3 rounded-2xl border border-slate-200 bg-[#F4F6FA] p-6">
-          <div class="text-xs font-bold uppercase tracking-widest text-[#E20913]">Registration</div>
-          <h2 class="text-2xl font-black text-[#042562]">Register your company</h2>
-          <p class="text-sm leading-relaxed text-slate-600">
-            Share your company and procurement needs so sales can prepare quotations and deliveries.
-          </p>
-          <router-link to="/register" class="inline-flex rounded-lg bg-[#042562] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white">Start registration</router-link>
-        </div>
-        <div class="space-y-3">
-          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">Contact</div>
-          <h2 class="text-2xl font-black text-[#042562]">Office map</h2>
-          <p class="text-sm text-slate-600">3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa.</p>
-          <OfficeMap />
-        </div>
-      </div>
-    </section>
-
     <!-- 8. Contact Consultation CTA Banner -->
     <section class="bg-[#042562] text-white py-16 border-t border-navy-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
@@ -459,6 +432,33 @@
             <FileSpreadsheet class="w-4 h-4 text-blue-300" />
             <span>Open Quotation Basket</span>
           </router-link>
+        </div>
+      </div>
+    </section>
+
+    <section class="border-t border-slate-200 bg-white py-16">
+      <div class="mx-auto grid max-w-7xl gap-8 px-4 lg:grid-cols-3">
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">About</div>
+          <h2 class="text-2xl font-black text-[#042562]">iRACK IT Solution</h2>
+          <p class="text-sm leading-relaxed text-slate-600">
+            We supply and integrate datacenter hardware from our office in Addis Ababa: servers, switching, storage, power, and cabinets.
+          </p>
+          <router-link to="/about" class="inline-flex text-xs font-bold uppercase tracking-wider text-[#042562]">Read the company profile</router-link>
+        </div>
+        <div class="space-y-3 rounded-2xl border border-slate-200 bg-[#F4F6FA] p-6">
+          <div class="text-xs font-bold uppercase tracking-widest text-[#E20913]">Registration</div>
+          <h2 class="text-2xl font-black text-[#042562]">Register your company</h2>
+          <p class="text-sm leading-relaxed text-slate-600">
+            Share your company and procurement needs so sales can prepare quotations and deliveries.
+          </p>
+          <router-link to="/register" class="inline-flex rounded-lg bg-[#042562] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white">Start registration</router-link>
+        </div>
+        <div class="space-y-3">
+          <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">Contact</div>
+          <h2 class="text-2xl font-black text-[#042562]">Office map</h2>
+          <p class="text-sm text-slate-600">3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa.</p>
+          <OfficeMap />
         </div>
       </div>
     </section>
@@ -507,6 +507,7 @@ const categories = ref([]);
 const brands = ref([]);
 const featuredProducts = ref([]);
 const recentProducts = ref([]);
+const homeCounts = ref({ categories: 0, products: 0, brands: 0, stores: 0 });
 
 // Dynamic CMS & Merchandising State
 const banners = ref([]);
@@ -597,6 +598,13 @@ onMounted(async () => {
     if (settingsRes && settingsRes.data && settingsRes.data.merchandising) {
       merchandisingSettings.value = settingsRes.data.merchandising;
     }
+    const stats = settingsRes?.data?.stats || {};
+    homeCounts.value = {
+      categories: stats.categories ?? categories.value.length,
+      products: stats.products ?? (productsRes.meta?.pagination?.total ?? all.length),
+      brands: stats.brands ?? brands.value.length,
+      stores: stats.stores ?? 0,
+    };
   } catch (err) {
     console.error('Failed to load showroom data', err);
   }

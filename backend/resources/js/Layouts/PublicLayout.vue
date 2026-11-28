@@ -129,7 +129,6 @@ const links = [
   { href: '/categories', label: 'Categories' },
   { href: '/brands', label: 'Brands' },
   { href: '/services', label: 'Solutions' },
-  { href: '/about', label: 'About' },
   { href: '/register', label: 'Register' },
   { href: '/contact', label: 'Contact' },
 ];
