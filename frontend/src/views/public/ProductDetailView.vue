@@ -207,6 +207,14 @@
             </a>
           </div>
 
+          <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+            <div v-if="product.price_visible !== false" class="text-2xl font-black text-[#042562]">
+              {{ formatPrice(product.display_price ?? product.base_price) }}
+              <span v-if="product.price_includes_vat" class="ml-2 text-xs font-semibold text-slate-500">incl. VAT</span>
+            </div>
+            <div v-else class="text-2xl font-black text-[#042562]">Request quote</div>
+          </div>
+
           <!-- Procurement Console (Qty Stepper & Add to RFQ) -->
           <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
             <div class="flex flex-col sm:flex-row items-center gap-4">
@@ -502,6 +510,11 @@ const activeImage = ref('');
 const quantity = ref(1);
 const customNote = ref('');
 const activeTab = ref('specs');
+
+const formatPrice = (value) => {
+  const amount = Number(value || 0);
+  return `ETB ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 
 const quickViewOpen = ref(false);
 const selectedQuickProduct = ref(null);

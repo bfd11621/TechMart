@@ -41,6 +41,8 @@ class UpdateProductRequest extends FormRequest
             'key_features.*' => ['nullable', 'string'],
             'base_price' => ['required', 'numeric', 'min:0'],
             'cost_price' => ['nullable', 'numeric', 'min:0'],
+            'price_includes_vat' => ['nullable'],
+            'price_visible' => ['nullable'],
             'warranty_info' => ['nullable', 'string', 'max:150'],
             'is_featured' => ['nullable'],
             'is_published' => ['nullable'],

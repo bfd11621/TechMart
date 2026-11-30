@@ -258,7 +258,7 @@
               <thead>
                 <tr class="bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-500">
                   <th class="py-3 px-4">Product Details</th>
-                  <th class="py-3 px-4">Store Hub</th>
+                  <th class="py-3 px-4">{{ activeStoreId ? 'Store Hub' : 'Network' }}</th>
                   <th class="py-3 px-4">Shelf / Bay</th>
                   <th class="py-3 px-4 text-center">Available Stock</th>
                   <th class="py-3 px-4 text-center">Status</th>
@@ -818,11 +818,52 @@ const activeStoreId = computed(() => {
 
 const sameId = (left, right) => Number(left) === Number(right);
 
+const stockStatusForQty = (quantity, alertLevel = 5) => {
+  const qty = Number(quantity) || 0;
+  if (qty <= 0) return 'OUT_OF_STOCK';
+  if (qty <= Number(alertLevel || 5)) return 'LOW_STOCK';
+  return 'IN_STOCK';
+};
+
 const filteredInventories = computed(() => {
   let list = [...inventories.value];
 
   if (activeStoreId.value) {
     list = list.filter((item) => sameId(item.store_id, activeStoreId.value));
+  } else {
+    const grouped = new Map();
+    list.forEach((item) => {
+      const key = Number(item.product_id || item.id);
+      if (!grouped.has(key)) {
+        grouped.set(key, {
+          ...item,
+          id: `network-${key}`,
+          product_id: key,
+          store_id: null,
+          store_name: 'All hubs',
+          store_code: 'NETWORK',
+          shelf_location: 'Multi-store',
+          quantity: 0,
+          available_quantity: 0,
+          reserved_quantity: 0,
+          stock_valuation: 0,
+          aging_days: Number(item.aging_days) || 0,
+          store_breakdown: [],
+          is_aggregated: true,
+        });
+      }
+      const row = grouped.get(key);
+      row.quantity += Number(item.quantity || 0);
+      row.available_quantity += Number(item.available_quantity ?? item.quantity ?? 0);
+      row.reserved_quantity += Number(item.reserved_quantity || 0);
+      row.stock_valuation += Number(item.stock_valuation || 0);
+      row.aging_days = Math.max(Number(row.aging_days) || 0, Number(item.aging_days) || 0);
+      row.store_breakdown.push(item);
+    });
+    list = [...grouped.values()].map((row) => ({
+      ...row,
+      stock_status: stockStatusForQty(row.quantity, row.alert_level),
+    }));
   }
 
   if (searchQuery.value) {
@@ -912,14 +953,20 @@ const openIssuingModal = (item = null) => {
   issuingModalOpen.value = true;
 };
 
+const resolveStoreId = (item) => {
+  if (!item) return selectedStoreId.value;
+  if (item.store_id) return item.store_id;
+  return item.store_breakdown?.[0]?.store_id || selectedStoreId.value;
+};
+
 const openTransferModal = (item = null) => {
-  modalStoreId.value = item ? item.store_id : selectedStoreId.value;
+  modalStoreId.value = resolveStoreId(item);
   modalProductId.value = item ? item.product_id : null;
   transferModalOpen.value = true;
 };
 
 const openAdjustmentModal = (item = null) => {
-  modalStoreId.value = item ? item.store_id : selectedStoreId.value;
+  modalStoreId.value = resolveStoreId(item);
   modalProductId.value = item ? item.product_id : null;
   adjustmentModalOpen.value = true;
 };

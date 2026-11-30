@@ -207,6 +207,8 @@ class ProductController extends Controller
                 'key_features' => $data['key_features'] ?? [],
                 'base_price' => $data['base_price'],
                 'cost_price' => $data['cost_price'] ?? 0.00,
+                'price_includes_vat' => filter_var($data['price_includes_vat'] ?? true, FILTER_VALIDATE_BOOLEAN),
+                'price_visible' => filter_var($data['price_visible'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'warranty_info' => $data['warranty_info'] ?? null,
                 'is_featured' => filter_var($data['is_featured'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'is_published' => filter_var($data['is_published'] ?? true, FILTER_VALIDATE_BOOLEAN),
@@ -407,6 +409,8 @@ class ProductController extends Controller
                 'key_features' => $data['key_features'] ?? [],
                 'base_price' => $data['base_price'],
                 'cost_price' => $data['cost_price'] ?? 0.00,
+                'price_includes_vat' => filter_var($data['price_includes_vat'] ?? $product->price_includes_vat ?? true, FILTER_VALIDATE_BOOLEAN),
+                'price_visible' => filter_var($data['price_visible'] ?? $product->price_visible ?? true, FILTER_VALIDATE_BOOLEAN),
                 'warranty_info' => $data['warranty_info'] ?? null,
                 'is_featured' => filter_var($data['is_featured'] ?? false, FILTER_VALIDATE_BOOLEAN),
                 'is_published' => filter_var($data['is_published'] ?? true, FILTER_VALIDATE_BOOLEAN),
@@ -615,9 +619,17 @@ class ProductController extends Controller
      */
     public function destroy(Product $product, FileUploadService $uploader): JsonResponse
     {
-        // Check if product exists in confirmed sales orders
-        if (DB::table('sales_order_items')->where('product_id', $product->id)->exists()) {
-            return $this->errorResponse('Cannot delete product with historical sales orders. You may unpublish it instead.', 422);
+        $blockers = [
+            'sales_order_items' => 'Cannot delete product with historical sales orders. You may unpublish it instead.',
+            'quotation_items' => 'Cannot delete product used on quotations. You may unpublish it instead.',
+            'rfq_items' => 'Cannot delete product used on RFQ requests. You may unpublish it instead.',
+            'stock_movement_items' => 'Cannot delete product with stock movement history. You may unpublish it instead.',
+        ];
+
+        foreach ($blockers as $table => $message) {
+            if (DB::table($table)->where('product_id', $product->id)->exists()) {
+                return $this->errorResponse($message, 422);
+            }
         }
 
         // Delete images from disk

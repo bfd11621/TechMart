@@ -6,18 +6,18 @@
         <div class="flex items-center space-x-6">
           <span class="flex items-center gap-1.5 text-slate-300">
             <ShieldCheck class="w-3.5 h-3.5 text-[#1865C0]" />
-            <span class="font-medium">Official Enterprise IT Hardware & Datacenter Solutions</span>
+            <span class="font-medium">{{ headerTagline }}</span>
           </span>
           <span class="hidden md:inline text-slate-600">|</span>
           <span class="hidden md:flex items-center gap-1.5 text-slate-300">
             <Building2 class="w-3.5 h-3.5 text-slate-400" />
-            <span>Addis Ababa office · General Wingate St</span>
+            <span>{{ headerLocation }}</span>
           </span>
         </div>
         <div class="flex items-center space-x-4">
-          <a :href="`tel:${companyInfo.phone || '+251946428560'}`" class="hover:text-white flex items-center gap-1.5 transition-colors">
+          <a :href="`tel:${companyPhone}`" class="hover:text-white flex items-center gap-1.5 transition-colors">
             <Phone class="w-3 h-3 text-[#E20913]" />
-            <span class="font-semibold">{{ companyInfo.phone || '+251 94 642 8560' }}</span>
+            <span class="font-semibold">{{ companyPhone }}</span>
           </a>
           <span class="text-slate-600">•</span>
           <router-link to="/admin/login" class="text-slate-300 hover:text-white flex items-center gap-1 transition-colors">
@@ -70,7 +70,7 @@
               class="text-slate-700 hover:text-[#1865C0] transition-colors py-2 border-b-2 border-transparent"
               active-class="!text-[#042562] !border-[#E20913]"
             >
-              Shop Catalog
+              Shop
             </router-link>
             <router-link
               to="/categories"
@@ -221,7 +221,7 @@
               class="flex items-center justify-between px-3.5 py-2.5 rounded-lg text-slate-200 hover:text-white hover:bg-white/10 transition-colors"
               active-class="bg-[#1865C0] text-white"
             >
-              <span>Shop Catalog</span>
+              <span>Shop</span>
               <ArrowRight class="w-3.5 h-3.5 opacity-60" />
             </router-link>
             <router-link
@@ -289,7 +289,7 @@
         <div class="pt-6 border-t border-blue-900/60 text-xs text-slate-300 space-y-2">
           <div class="flex items-center gap-2">
             <Phone class="w-3.5 h-3.5 text-[#E20913]" />
-            <span>{{ companyInfo.phone || '+251 94 642 8560' }}</span>
+            <span>{{ companyPhone }}</span>
           </div>
           <div class="flex items-center gap-2">
             <Lock class="w-3.5 h-3.5 text-blue-300" />
@@ -319,8 +319,21 @@
               <AppLogo variant="light" size="md" layout="horizontal" />
             </router-link>
             <p class="text-xs text-slate-300 leading-relaxed max-w-sm">
-              iRACK IT Solution is a premier distributor and turnkey integrator of high-density server racks, enterprise compute nodes, managed campus switching, SAN/NAS storage, and continuous online power protection.
+              {{ companyDescription }}
             </p>
+            <div v-if="socialLinks.length" class="flex flex-wrap items-center gap-2 pt-1">
+              <a
+                v-for="link in socialLinks"
+                :key="link.key"
+                :href="link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-blue-800/80 bg-blue-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-blue-100 hover:bg-white/10 hover:text-white transition-colors"
+              >
+                <Share2 class="w-3.5 h-3.5" />
+                {{ link.label }}
+              </a>
+            </div>
             <div class="flex items-center gap-3 pt-2">
               <span class="inline-flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded font-semibold">
                 <CheckCircle2 class="w-3.5 h-3.5" /> ISO 9001 Certified Supplier
@@ -422,8 +435,8 @@
             <div class="space-y-3 text-xs text-slate-300">
               <div>
                 <p class="font-bold text-white text-[11px]">Central Headquarters & Showroom</p>
-                <p class="text-slate-400 text-[11px]">3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa</p>
-                <p class="text-[11px] text-blue-300">dagimw@iracktech.com • +251 94 642 8560</p>
+                <p class="text-slate-400 text-[11px]">{{ companyAddress }}</p>
+                <p class="text-[11px] text-blue-300">{{ companyEmail }} • {{ companyPhone }}</p>
               </div>
               <div>
                 <p class="text-slate-400 text-[11px]">Monday to Saturday, 8:30 AM – 6:00 PM EAT</p>
@@ -434,7 +447,7 @@
 
         <!-- Bottom Legal & Copyright -->
         <div class="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {{ new Date().getFullYear() }} {{ companyInfo.name || 'iRACK IT Solution' }}. All rights reserved. Registered Enterprise IT Supplier.</p>
+          <p>© {{ new Date().getFullYear() }} {{ companyName }}. All rights reserved. Registered Enterprise IT Supplier.</p>
           <div class="flex items-center space-x-6 text-[11px]">
             <router-link to="/privacy" class="hover:text-white transition-colors">Privacy Policy</router-link>
             <router-link to="/terms" class="hover:text-white transition-colors">Terms & Quotation Conditions</router-link>
@@ -447,7 +460,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/stores/cartStore';
 import { useCompareStore } from '@/stores/compareStore';
@@ -456,6 +469,7 @@ import { useSettingsStore } from '@/stores/settingsStore';
 import AppLogo from '@/components/common/AppLogo.vue';
 import CompareDrawer from '@/components/common/CompareDrawer.vue';
 import {
+  Share2,
   ShieldCheck,
   Building2,
   Phone,
@@ -478,6 +492,23 @@ const searchQuery = ref('');
 const mobileMenuOpen = ref(false);
 const companyInfo = ref({});
 const navigationSettings = ref({});
+
+const companyName = computed(() => companyInfo.value.company_name || companyInfo.value.name || 'iRACK IT Solution');
+const companyPhone = computed(() => companyInfo.value.company_phone || companyInfo.value.phone || '+251 94 642 8560');
+const companyEmail = computed(() => companyInfo.value.company_email || companyInfo.value.email || 'dagimw@iracktech.com');
+const companyAddress = computed(() => companyInfo.value.company_address || companyInfo.value.address || '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa');
+const companyDescription = computed(() => companyInfo.value.company_description || companyInfo.value.description || 'iRACK IT Solution is a premier distributor and turnkey integrator of high-density server racks, enterprise compute nodes, managed campus switching, SAN/NAS storage, and continuous online power protection.');
+const headerTagline = computed(() => companyInfo.value.header_tagline || 'Official Enterprise IT Hardware & Datacenter Solutions');
+const headerLocation = computed(() => companyInfo.value.header_location || companyAddress.value);
+const socialLinks = computed(() => {
+  const links = companyInfo.value.social_links || {};
+  return [
+    { key: 'linkedin', label: 'LinkedIn', url: links.linkedin },
+    { key: 'twitter', label: 'X / Twitter', url: links.twitter },
+    { key: 'youtube', label: 'YouTube', url: links.youtube },
+    { key: 'facebook', label: 'Facebook', url: links.facebook },
+  ].filter((item) => typeof item.url === 'string' && item.url.trim().startsWith('http'));
+});
 
 const handleHeaderSearch = () => {
   if (searchQuery.value.trim()) {

@@ -2,7 +2,11 @@
   <div class="flex min-h-screen flex-col bg-[#F4F6FA] text-[#172033]">
     <header class="border-b border-slate-800 bg-[#021840] px-4 py-2 text-xs text-slate-300">
       <div class="mx-auto flex max-w-7xl items-center justify-between">
-        <span class="font-medium">Official Enterprise IT Hardware & Datacenter Solutions</span>
+        <div class="flex items-center gap-4">
+          <span class="font-medium">{{ company.header_tagline || 'Official Enterprise IT Hardware & Datacenter Solutions' }}</span>
+          <span class="hidden text-slate-500 md:inline">|</span>
+          <span class="hidden md:inline">{{ company.header_location || company.address }}</span>
+        </div>
         <div class="flex items-center gap-4">
           <a :href="`tel:${company.phone}`" class="font-semibold hover:text-white">{{ company.phone }}</a>
           <a :href="staffPortalUrl" class="font-medium hover:text-white">Staff Portal</a>
@@ -76,13 +80,25 @@
         <div class="md:col-span-2">
           <AppLogo variant="light" size="md" />
           <p class="mt-4 max-w-sm text-xs leading-relaxed">
-            iRACK IT Solution supplies server racks, enterprise compute, campus switching, storage, and continuous power protection.
+            {{ company.description || 'iRACK IT Solution supplies server racks, enterprise compute, campus switching, storage, and continuous power protection.' }}
           </p>
+          <div v-if="socialLinks.length" class="mt-4 flex flex-wrap gap-2">
+            <a
+              v-for="link in socialLinks"
+              :key="link.key"
+              :href="link.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-lg border border-blue-800 bg-blue-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-blue-100 hover:text-white"
+            >
+              {{ link.label }}
+            </a>
+          </div>
         </div>
         <div>
           <h2 class="mb-3 text-xs font-black uppercase tracking-wider text-white">Showroom</h2>
           <div class="space-y-2 text-xs">
-            <Link href="/catalog" class="block hover:text-white">Shop Catalog</Link>
+            <Link href="/catalog" class="block hover:text-white">Shop</Link>
             <Link href="/categories" class="block hover:text-white">Categories</Link>
             <Link href="/brands" class="block hover:text-white">Brands</Link>
             <Link href="/services" class="block hover:text-white">Solutions</Link>
@@ -116,6 +132,15 @@ import { useCompare } from '@/composables/useCompare';
 
 const page = usePage();
 const company = computed(() => page.props.company || {});
+const socialLinks = computed(() => {
+  const links = company.value.social_links || {};
+  return [
+    { key: 'linkedin', label: 'LinkedIn', url: links.linkedin },
+    { key: 'twitter', label: 'X / Twitter', url: links.twitter },
+    { key: 'youtube', label: 'YouTube', url: links.youtube },
+    { key: 'facebook', label: 'Facebook', url: links.facebook },
+  ].filter((item) => typeof item.url === 'string' && item.url.trim().startsWith('http'));
+});
 const staffPortalUrl = computed(() => page.props.staffPortalUrl || '/admin/login');
 const cart = useQuotationCart();
 const compare = useCompare();
@@ -125,7 +150,7 @@ const year = new Date().getFullYear();
 
 const links = [
   { href: '/', label: 'Home' },
-  { href: '/catalog', label: 'Shop Catalog' },
+  { href: '/catalog', label: 'Shop' },
   { href: '/categories', label: 'Categories' },
   { href: '/brands', label: 'Brands' },
   { href: '/services', label: 'Solutions' },

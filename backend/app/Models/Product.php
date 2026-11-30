@@ -24,6 +24,8 @@ class Product extends Model
         'key_features',
         'base_price',
         'cost_price',
+        'price_includes_vat',
+        'price_visible',
         'datasheet_url',
         'datasheet_filename',
         'is_featured',
@@ -36,6 +38,8 @@ class Product extends Model
         'key_features' => 'array',
         'base_price' => 'decimal:2',
         'cost_price' => 'decimal:2',
+        'price_includes_vat' => 'boolean',
+        'price_visible' => 'boolean',
         'is_featured' => 'boolean',
         'is_published' => 'boolean',
     ];

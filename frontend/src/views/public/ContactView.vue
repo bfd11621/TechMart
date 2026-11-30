@@ -205,27 +205,21 @@
             </div>
           </div>
 
-          <!-- Social Media Channels -->
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
+          <div v-if="socialLinks.length" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
             <h4 class="text-xs font-black uppercase tracking-wider text-[#042562]">
-              Corporate Channels & Ecosystem
+              Social channels
             </h4>
             <div class="grid grid-cols-2 gap-3 text-xs">
-              <a href="https://linkedin.com" target="_blank" class="p-2.5 rounded-lg bg-[#F4F6FA] hover:bg-blue-50 text-slate-700 hover:text-[#1865C0] font-semibold flex items-center gap-2 transition-colors">
+              <a
+                v-for="link in socialLinks"
+                :key="link.key"
+                :href="link.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="p-2.5 rounded-lg bg-[#F4F6FA] hover:bg-blue-50 text-slate-700 hover:text-[#1865C0] font-semibold flex items-center gap-2 transition-colors"
+              >
                 <Share2 class="w-3.5 h-3.5 text-[#1865C0]" />
-                <span>LinkedIn Enterprise</span>
-              </a>
-              <a href="https://github.com" target="_blank" class="p-2.5 rounded-lg bg-[#F4F6FA] hover:bg-blue-50 text-slate-700 hover:text-[#1865C0] font-semibold flex items-center gap-2 transition-colors">
-                <Code class="w-3.5 h-3.5 text-slate-800" />
-                <span>GitHub Repositories</span>
-              </a>
-              <a href="https://youtube.com" target="_blank" class="p-2.5 rounded-lg bg-[#F4F6FA] hover:bg-blue-50 text-slate-700 hover:text-[#1865C0] font-semibold flex items-center gap-2 transition-colors">
-                <Video class="w-3.5 h-3.5 text-[#E20913]" />
-                <span>Product Tech Demos</span>
-              </a>
-              <a href="https://twitter.com" target="_blank" class="p-2.5 rounded-lg bg-[#F4F6FA] hover:bg-blue-50 text-slate-700 hover:text-[#1865C0] font-semibold flex items-center gap-2 transition-colors">
-                <Globe class="w-3.5 h-3.5 text-[#1865C0]" />
-                <span>Global Announcements</span>
+                <span>{{ link.label }}</span>
               </a>
             </div>
           </div>
@@ -236,7 +230,7 @@
 </template>
 
 <script setup>
-import { reactive, ref, onMounted } from 'vue';
+import { reactive, ref, computed, onMounted } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import OfficeMap from '@/components/public/OfficeMap.vue';
 import catalogService from '@/services/catalogService';
@@ -244,8 +238,6 @@ import { configService } from '@/services/configService';
 import { useNotificationStore } from '@/stores/notificationStore';
 import {
   Building2,
-  Building,
-  Plane,
   MapPin,
   Phone,
   Mail,
@@ -254,9 +246,6 @@ import {
   CheckCircle2,
   ShieldCheck,
   Share2,
-  Code,
-  Video,
-  Globe,
 } from 'lucide-vue-next';
 
 const notify = useNotificationStore();
@@ -264,6 +253,15 @@ const notify = useNotificationStore();
 const submitting = ref(false);
 const submittedTicket = ref(null);
 const companyInfo = ref({});
+const socialLinks = computed(() => {
+  const links = companyInfo.value.social_links || {};
+  return [
+    { key: 'linkedin', label: 'LinkedIn', url: links.linkedin },
+    { key: 'twitter', label: 'X / Twitter', url: links.twitter },
+    { key: 'youtube', label: 'YouTube', url: links.youtube },
+    { key: 'facebook', label: 'Facebook', url: links.facebook },
+  ].filter((item) => typeof item.url === 'string' && item.url.trim().startsWith('http'));
+});
 
 const form = reactive({
   name: '',

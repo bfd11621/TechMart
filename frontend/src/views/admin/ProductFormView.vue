@@ -189,7 +189,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <BaseInput
               v-model.number="form.base_price"
-              label="B2B List Selling Price (USD $)"
+              label="B2B List Selling Price"
               type="number"
               step="0.01"
               placeholder="e.g. 5490.00"
@@ -197,11 +197,28 @@
             />
             <BaseInput
               v-model.number="form.cost_price"
-              label="Internal Procurement Cost Price (USD $)"
+              label="Internal Procurement Cost Price"
               type="number"
               step="0.01"
               placeholder="e.g. 4150.00"
             />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-xl border border-slate-200 bg-[#F4F6FA] p-4">
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" v-model="form.price_includes_vat" class="mt-0.5 rounded border-slate-300 text-[#042562] focus:ring-[#042562]" />
+              <span>
+                <span class="block text-xs font-bold text-[#042562]">Price posted with VAT</span>
+                <span class="block text-[11px] text-slate-500 mt-0.5">Show the list price as including VAT on the showroom.</span>
+              </span>
+            </label>
+            <label class="flex items-start gap-2 cursor-pointer">
+              <input type="checkbox" v-model="form.price_visible" class="mt-0.5 rounded border-slate-300 text-[#042562] focus:ring-[#042562]" />
+              <span>
+                <span class="block text-xs font-bold text-[#042562]">Price visibility</span>
+                <span class="block text-[11px] text-slate-500 mt-0.5">When off, the showroom shows “Request quote” instead of the amount.</span>
+              </span>
+            </label>
           </div>
 
           <div>
@@ -719,6 +736,8 @@ const form = ref({
   key_features: [],
   base_price: 0,
   cost_price: 0,
+  price_includes_vat: true,
+  price_visible: true,
   warranty_info: '',
   is_featured: false,
   is_published: true,
@@ -941,6 +960,8 @@ const loadFormData = async () => {
           key_features: p.key_features || [],
           base_price: p.base_price,
           cost_price: p.cost_price || 0,
+          price_includes_vat: p.price_includes_vat !== false,
+          price_visible: p.price_visible !== false,
           warranty_info: p.warranty_info || '',
           is_featured: p.is_featured,
           is_published: p.is_published,
@@ -1062,6 +1083,8 @@ const handleSubmit = async () => {
     formData.append('full_description', form.value.full_description || '');
     formData.append('base_price', form.value.base_price);
     formData.append('cost_price', form.value.cost_price || 0);
+    formData.append('price_includes_vat', form.value.price_includes_vat ? '1' : '0');
+    formData.append('price_visible', form.value.price_visible ? '1' : '0');
     formData.append('warranty_info', form.value.warranty_info || '');
     formData.append('is_featured', form.value.is_featured ? '1' : '0');
     formData.append('is_published', form.value.is_published ? '1' : '0');

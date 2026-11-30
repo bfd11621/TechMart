@@ -60,18 +60,23 @@
 
           <!-- Right Showcase Card or Custom Banner Graphic -->
           <div class="lg:col-span-5">
-            <div v-if="activeBanner?.image_url" class="relative rounded-2xl overflow-hidden shadow-2xl border border-white/20 group">
+            <div
+              v-if="activeBanner?.image_url"
+              class="relative aspect-[4/3] min-h-[20rem] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-[#021840] group"
+            >
               <img
                 :src="activeBanner.image_url"
                 :alt="activeBanner.title"
-                class="w-full h-80 object-cover transform group-hover:scale-105 transition-transform duration-500"
+                class="absolute inset-0 h-full w-full object-contain object-center p-3 sm:p-4 transform group-hover:scale-[1.03] transition-transform duration-500"
               />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#042562]/80 via-transparent to-transparent flex items-end p-6">
-                <span class="text-xs font-bold text-white bg-[#042562]/80 backdrop-blur-sm px-3 py-1 rounded">
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#042562]/70 via-[#042562]/20 to-transparent px-5 pb-5 pt-16 flex items-end">
+                <span class="text-xs font-bold text-white bg-[#042562]/85 backdrop-blur-sm px-3 py-1 rounded">
                   {{ activeBanner.badge_text || 'Featured Technology' }}
                 </span>
               </div>
             </div>
+
+            <div v-else-if="!statsReady" class="bg-white/10 rounded-2xl border border-white/20 aspect-[4/3] min-h-[20rem] animate-pulse"></div>
 
             <div v-else class="bg-white rounded-2xl p-6 text-[#172033] shadow-2xl border border-blue-200/50 space-y-4">
               <div class="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -82,29 +87,28 @@
                   </span>
                 </div>
                 <span class="text-[11px] font-bold text-[#1865C0] bg-blue-50 px-2 py-0.5 rounded">
-                  {{ homeCounts.stores || 0 }} Active Hubs
+                  {{ homeCounts.stores }} Active Hubs
                 </span>
               </div>
 
-              <!-- Metrics Grid -->
               <div class="grid grid-cols-2 gap-3">
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#042562]">{{ homeCounts.categories || 0 }}</div>
+                  <div class="text-2xl font-black text-[#042562]">{{ homeCounts.categories }}</div>
                   <div class="text-xs font-bold text-slate-700">Hardware Categories</div>
                   <div class="text-[10px] text-slate-500">Servers, SAN, Switching, UPS</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#1865C0]">{{ homeCounts.products || 0 }}</div>
+                  <div class="text-2xl font-black text-[#1865C0]">{{ homeCounts.products }}</div>
                   <div class="text-xs font-bold text-slate-700">Published Products</div>
                   <div class="text-[10px] text-slate-500">Live catalog models</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#E20913]">{{ homeCounts.brands || 0 }}</div>
+                  <div class="text-2xl font-black text-[#E20913]">{{ homeCounts.brands }}</div>
                   <div class="text-xs font-bold text-slate-700">Active Brands</div>
                   <div class="text-[10px] text-slate-500">Authorized manufacturers</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F4F6FA] border border-slate-200">
-                  <div class="text-2xl font-black text-[#042562]">{{ homeCounts.stores || 0 }}</div>
+                  <div class="text-2xl font-black text-[#042562]">{{ homeCounts.stores }}</div>
                   <div class="text-xs font-bold text-slate-700">Fulfillment Hubs</div>
                   <div class="text-[10px] text-slate-500">Active store locations</div>
                 </div>
@@ -182,19 +186,22 @@
         </router-link>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <div
           v-for="cat in categories.slice(0, 6)"
           :key="cat.id"
           @click="navigateToCategory(cat.slug)"
-          class="corporate-card bg-white rounded-xl border border-slate-200 p-6 hover:shadow-card-hover transition-all duration-200 group cursor-pointer flex flex-col justify-between"
+          class="relative overflow-hidden rounded-xl border border-slate-200 bg-white p-6 cursor-pointer group flex flex-col justify-between transition-all duration-200 hover:border-[#1865C0] hover:shadow-lg hover:-translate-y-0.5"
         >
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center group-hover:bg-[#042562] group-hover:text-white transition-colors">
-                <component :is="getCategoryIcon(cat.slug)" class="w-6 h-6" />
+          <div class="absolute left-0 top-0 h-full w-1 bg-gradient-to-b from-[#042562] via-[#1865C0] to-[#E20913] opacity-80 group-hover:opacity-100"></div>
+          <div class="absolute inset-0 bg-gradient-to-br from-[#F4F6FA]/80 via-white to-white opacity-0 group-hover:opacity-100 transition-opacity"></div>
+
+          <div class="relative">
+            <div class="flex items-center justify-between mb-5">
+              <div class="w-14 h-14 rounded-xl bg-[#042562] text-white flex items-center justify-center shadow-sm group-hover:bg-[#1865C0] transition-colors">
+                <component :is="getCategoryIcon(cat.slug)" class="w-7 h-7" />
               </div>
-              <span class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 group-hover:bg-blue-100 group-hover:text-[#1865C0] transition-colors">
+              <span class="text-[11px] font-bold px-2.5 py-1 rounded bg-[#F4F6FA] text-[#042562] border border-slate-200 group-hover:bg-[#E20913] group-hover:text-white group-hover:border-[#E20913] transition-colors">
                 {{ cat.products_count || '10+' }} models
               </span>
             </div>
@@ -208,12 +215,11 @@
             </p>
           </div>
 
-          <!-- Subcategories Pills -->
-          <div v-if="cat.children && cat.children.length" class="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
+          <div v-if="cat.children && cat.children.length" class="relative mt-5 pt-3 border-t border-slate-100 flex flex-wrap gap-1.5">
             <span
               v-for="sub in cat.children.slice(0, 3)"
               :key="sub.id"
-              class="text-[10px] font-semibold bg-[#F4F6FA] text-slate-600 px-2 py-0.5 rounded border border-slate-200"
+              class="text-[10px] font-semibold bg-[#F4F6FA] text-[#042562] px-2 py-0.5 rounded border border-slate-200"
             >
               {{ sub.name }}
             </span>
@@ -301,22 +307,22 @@
           </p>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-5">
           <div
             v-for="brand in brands"
             :key="brand.id"
             @click="navigateToBrand(brand.slug)"
-            class="bg-white p-4 rounded-xl border border-slate-200 hover:border-[#1865C0] hover:shadow-md transition-all text-center cursor-pointer group flex flex-col items-center justify-center min-h-[105px]"
+            class="bg-white px-4 py-5 rounded-xl border border-slate-200 hover:border-[#1865C0] hover:shadow-md transition-all text-center cursor-pointer group flex flex-col items-center justify-center min-h-[150px]"
           >
-            <div class="w-12 h-12 rounded-lg bg-slate-50 border border-slate-100 flex items-center justify-center mb-2 group-hover:border-blue-200 transition-colors overflow-hidden p-1">
+            <div class="w-full h-20 sm:h-24 rounded-lg bg-white border border-slate-100 flex items-center justify-center mb-3 group-hover:border-[#1865C0]/40 transition-colors overflow-hidden px-3 py-2">
               <img
                 v-if="brand.logo_url"
                 :src="brand.logo_url"
                 :alt="brand.name"
-                class="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform"
+                class="max-h-full max-w-full w-auto h-auto object-contain group-hover:scale-105 transition-transform"
                 @error="$event.target.style.display = 'none'"
               />
-              <span v-else class="text-xs font-black text-[#042562]">
+              <span v-else class="text-lg font-black text-[#042562]">
                 {{ brand.name.substring(0, 2).toUpperCase() }}
               </span>
             </div>
@@ -508,6 +514,7 @@ const brands = ref([]);
 const featuredProducts = ref([]);
 const recentProducts = ref([]);
 const homeCounts = ref({ categories: 0, products: 0, brands: 0, stores: 0 });
+const statsReady = ref(false);
 
 // Dynamic CMS & Merchandising State
 const banners = ref([]);
@@ -605,8 +612,10 @@ onMounted(async () => {
       brands: stats.brands ?? brands.value.length,
       stores: stats.stores ?? 0,
     };
+    statsReady.value = true;
   } catch (err) {
     console.error('Failed to load showroom data', err);
+    statsReady.value = true;
   }
 });
 

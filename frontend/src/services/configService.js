@@ -6,14 +6,17 @@ const MOCK_SETTINGS = {
     company_name: 'iRACK IT Solution Commercial Co.',
     company_logo_url: '',
     company_description: 'Enterprise datacenter servers, spine-leaf networking, SAN/NAS storage, and online power protection systems.',
-    company_address: 'King Fahd Road, Al Olaya District, P.O. Box 49201, Riyadh 12211, Kingdom of Saudi Arabia',
-    company_phone: '+966 11 492 8800',
-    company_email: 'solutions@irack.com',
+    header_tagline: 'Official Enterprise IT Hardware & Datacenter Solutions',
+    header_location: 'Addis Ababa office · General Wingate St',
+    company_address: '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa',
+    company_phone: '+251 94 642 8560',
+    company_email: 'dagimw@iracktech.com',
     company_website: 'https://www.irack.com',
     social_links: {
       linkedin: 'https://linkedin.com/company/irack-solutions',
       twitter: 'https://twitter.com/irack_it',
       youtube: 'https://youtube.com/@irack-it',
+      facebook: '',
     },
   },
   system: {
@@ -209,15 +212,24 @@ export const configService = {
    */
   async createBanner(payload) {
     try {
-      const response = await apiClient.post('/admin/banners', payload);
+      let response;
+      if (payload instanceof FormData) {
+        response = await apiClient.post('/admin/banners', payload, {
+          headers: { 'Content-Type': undefined },
+        });
+      } else {
+        response = await apiClient.post('/admin/banners', payload);
+      }
       return response.data;
     } catch (error) {
+      if (error.response) throw error;
       console.warn('API call failed for creating banner, simulating mock creation:', error.message);
+      const dataObj = payload instanceof FormData ? Object.fromEntries(payload.entries()) : payload;
       const newBanner = {
         id: MOCK_BANNERS.length + 1,
-        ...payload,
+        ...dataObj,
         sort_order: MOCK_BANNERS.length + 1,
-        is_active: payload.is_active ?? true,
+        is_active: dataObj.is_active ?? true,
       };
       MOCK_BANNERS.push(newBanner);
       return { status: 'success', message: `Banner '${newBanner.title}' created successfully.`, data: newBanner };
@@ -229,12 +241,22 @@ export const configService = {
    */
   async updateBanner(id, payload) {
     try {
-      const response = await apiClient.put(`/admin/banners/${id}`, payload);
+      let response;
+      if (payload instanceof FormData) {
+        if (!payload.has('_method')) payload.append('_method', 'PUT');
+        response = await apiClient.post(`/admin/banners/${id}`, payload, {
+          headers: { 'Content-Type': undefined },
+        });
+      } else {
+        response = await apiClient.put(`/admin/banners/${id}`, payload);
+      }
       return response.data;
     } catch (error) {
+      if (error.response) throw error;
       console.warn(`API call failed for updating banner #${id}:`, error.message);
       const match = MOCK_BANNERS.find(b => b.id === parseInt(id));
-      if (match) Object.assign(match, payload);
+      const dataObj = payload instanceof FormData ? Object.fromEntries(payload.entries()) : payload;
+      if (match) Object.assign(match, dataObj);
       return { status: 'success', message: 'Banner updated successfully.', data: match };
     }
   },

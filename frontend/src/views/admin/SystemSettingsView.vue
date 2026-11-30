@@ -233,6 +233,28 @@
               />
             </div>
 
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Top header tagline</label>
+              <input
+                v-model="formCompany.header_tagline"
+                type="text"
+                placeholder="Official Enterprise IT Hardware & Datacenter Solutions"
+                class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300 focus:outline-none focus:border-[#1865C0]"
+              />
+              <p class="text-[10px] text-slate-500 mt-1">Shown in the dark bar at the top of the public site.</p>
+            </div>
+
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Top header location</label>
+              <input
+                v-model="formCompany.header_location"
+                type="text"
+                placeholder="Addis Ababa office · General Wingate St"
+                class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300 focus:outline-none focus:border-[#1865C0]"
+              />
+              <p class="text-[10px] text-slate-500 mt-1">Short office line next to the tagline.</p>
+            </div>
+
             <div class="md:col-span-2">
               <label class="block font-bold text-slate-700 mb-1">Corporate Mission Overview / Meta Description</label>
               <textarea
@@ -271,6 +293,15 @@
                   v-model="formCompany.social_links.youtube"
                   type="url"
                   placeholder="https://youtube.com/@..."
+                  class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300"
+                />
+              </div>
+              <div>
+                <label class="block font-medium text-slate-600 mb-1">Facebook Page</label>
+                <input
+                  v-model="formCompany.social_links.facebook"
+                  type="url"
+                  placeholder="https://facebook.com/..."
                   class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300"
                 />
               </div>
@@ -828,13 +859,22 @@
               ></textarea>
             </div>
 
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Background Image URL *</label>
+            <div class="space-y-2">
+              <label class="block font-bold text-slate-700 mb-1">Background image</label>
+              <div v-if="bannerImagePreview || bannerForm.image_url" class="rounded-lg border border-slate-200 overflow-hidden bg-slate-100 h-28">
+                <img :src="bannerImagePreview || bannerForm.image_url" alt="Banner preview" class="w-full h-full object-cover" />
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3 py-1.5 rounded-lg bg-[#042562] text-white font-bold cursor-pointer">
+                  Upload image
+                  <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="onBannerImageSelected" />
+                </label>
+                <span class="text-[11px] text-slate-500">PNG, JPG, or WEBP. Max 4 MB.</span>
+              </div>
               <input
                 v-model="bannerForm.image_url"
                 type="url"
-                required
-                placeholder="https://images.unsplash.com/..."
+                placeholder="Or paste an image URL"
                 class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300"
               />
             </div>
@@ -941,6 +981,8 @@ const tabs = [
 // Data Models
 const banners = ref([]);
 const bannerModalOpen = ref(false);
+const bannerImageFile = ref(null);
+const bannerImagePreview = ref('');
 const editingBannerId = ref(null);
 const bannerForm = ref({
   title: '',
@@ -960,7 +1002,9 @@ const formCompany = ref({
   company_phone: '',
   company_address: '',
   company_description: '',
-  social_links: { linkedin: '', twitter: '', youtube: '' },
+  header_tagline: '',
+  header_location: '',
+  social_links: { linkedin: '', twitter: '', youtube: '', facebook: '' },
 });
 
 const selectedCmsSlug = ref('about-us');
@@ -1047,6 +1091,8 @@ async function loadAllSettings() {
 
 // Banners
 function openBannerModal(banner = null) {
+  bannerImageFile.value = null;
+  bannerImagePreview.value = '';
   if (banner) {
     editingBannerId.value = banner.id;
     bannerForm.value = { ...banner };
@@ -1056,7 +1102,7 @@ function openBannerModal(banner = null) {
       title: '',
       subtitle: '',
       badge_text: '',
-      image_url: 'https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1600&h=650&q=80',
+      image_url: '',
       cta_button_text: 'Explore Hardware',
       cta_button_link: '/catalog',
       is_active: true,
@@ -1065,20 +1111,50 @@ function openBannerModal(banner = null) {
   bannerModalOpen.value = true;
 }
 
+function onBannerImageSelected(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  if (file.size > 4 * 1024 * 1024) {
+    notify.error('Banner image must be 4 MB or smaller.');
+    event.target.value = '';
+    return;
+  }
+  bannerImageFile.value = file;
+  bannerImagePreview.value = URL.createObjectURL(file);
+}
+
 async function handleSaveBanner() {
   try {
+    if (!bannerImageFile.value && !bannerForm.value.image_url) {
+      notify.error('Upload a background image or paste an image URL.');
+      return;
+    }
+    let payload = { ...bannerForm.value };
+    if (bannerImageFile.value) {
+      payload = new FormData();
+      Object.entries(bannerForm.value).forEach(([key, value]) => {
+        if (key === 'is_active') {
+          payload.append(key, value ? '1' : '0');
+        } else if (value !== null && value !== undefined) {
+          payload.append(key, value);
+        }
+      });
+      payload.append('image', bannerImageFile.value);
+    }
     if (editingBannerId.value) {
-      await configService.updateBanner(editingBannerId.value, bannerForm.value);
+      await configService.updateBanner(editingBannerId.value, payload);
       notify.success('Banner updated successfully');
     } else {
-      await configService.createBanner(bannerForm.value);
+      await configService.createBanner(payload);
       notify.success('Hero banner added successfully');
     }
     bannerModalOpen.value = false;
+    bannerImageFile.value = null;
+    bannerImagePreview.value = '';
     const res = await configService.getBanners();
     banners.value = res.data || [];
   } catch (err) {
-    notify.error('Failed to save banner');
+    notify.error(err.response?.data?.message || 'Failed to save banner');
   }
 }
 

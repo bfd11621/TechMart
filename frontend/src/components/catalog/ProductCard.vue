@@ -118,6 +118,14 @@
         </ul>
       </div>
 
+      <div class="mt-3">
+        <div v-if="product.price_visible !== false" class="text-sm font-black text-[#042562]">
+          {{ formatPrice(product.display_price ?? product.base_price) }}
+          <span v-if="product.price_includes_vat" class="ml-1 text-[10px] font-semibold text-slate-500">incl. VAT</span>
+        </div>
+        <div v-else class="text-sm font-black text-[#042562]">Request quote</div>
+      </div>
+
       <!-- Card Footer Actions -->
       <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
         <button
@@ -298,6 +306,11 @@ defineEmits(['quick-view']);
 const cart = useCartStore();
 const compare = useCompareStore();
 const notify = useNotificationStore();
+
+const formatPrice = (value) => {
+  const amount = Number(value || 0);
+  return `ETB ${amount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+};
 
 const stockQty = computed(() => {
   const product = props.product;

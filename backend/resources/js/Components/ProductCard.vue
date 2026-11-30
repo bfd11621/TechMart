@@ -30,7 +30,11 @@
       <div class="text-[11px] text-slate-500">SKU {{ product.sku }}</div>
       <div class="mt-auto flex items-end justify-between gap-3 pt-2">
         <div>
-          <div class="text-sm font-black text-[#042562]">{{ money(product.base_price) }}</div>
+          <div v-if="product.price_visible !== false" class="text-sm font-black text-[#042562]">
+            {{ money(product.display_price ?? product.base_price) }}
+            <span v-if="product.price_includes_vat" class="ml-1 text-[10px] font-semibold text-slate-500">incl. VAT</span>
+          </div>
+          <div v-else class="text-sm font-black text-[#042562]">Request quote</div>
           <div class="text-[11px] font-semibold text-slate-500">{{ stockLabel(product) }} · {{ product.total_stock || 0 }} units</div>
         </div>
         <button

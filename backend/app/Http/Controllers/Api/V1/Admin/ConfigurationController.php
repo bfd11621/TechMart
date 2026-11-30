@@ -131,7 +131,8 @@ class ConfigurationController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:300'],
             'badge_text' => ['nullable', 'string', 'max:100'],
-            'image_url' => ['required', 'string', 'max:500'],
+            'image_url' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'file', 'max:4096', 'mimetypes:image/png,image/jpeg,image/webp'],
             'cta_button_text' => ['nullable', 'string', 'max:100'],
             'cta_button_link' => ['nullable', 'string', 'max:300'],
             'secondary_button_text' => ['nullable', 'string', 'max:100'],
@@ -140,6 +141,23 @@ class ConfigurationController extends Controller
             'is_active' => ['nullable', 'boolean'],
         ]);
 
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->storeAs(
+                'banners',
+                'banner-'.now()->format('YmdHis').'.'.strtolower($request->file('image')->getClientOriginalExtension() ?: 'jpg'),
+                'public'
+            );
+            $validated['image_url'] = '/storage/'.$path;
+        }
+
+        if (empty($validated['image_url'])) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'A banner background image file or URL is required.',
+            ], 422);
+        }
+
+        unset($validated['image']);
         $banner = $this->configService->saveBanner($validated, null, $request->user());
 
         return response()->json([
@@ -155,7 +173,8 @@ class ConfigurationController extends Controller
             'title' => ['sometimes', 'required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:300'],
             'badge_text' => ['nullable', 'string', 'max:100'],
-            'image_url' => ['sometimes', 'required', 'string', 'max:500'],
+            'image_url' => ['nullable', 'string', 'max:2000'],
+            'image' => ['nullable', 'file', 'max:4096', 'mimetypes:image/png,image/jpeg,image/webp'],
             'cta_button_text' => ['nullable', 'string', 'max:100'],
             'cta_button_link' => ['nullable', 'string', 'max:300'],
             'secondary_button_text' => ['nullable', 'string', 'max:100'],
@@ -163,6 +182,20 @@ class ConfigurationController extends Controller
             'sort_order' => ['nullable', 'integer'],
             'is_active' => ['nullable', 'boolean'],
         ]);
+
+        if ($request->hasFile('image')) {
+            $path = $request->file('image')->storeAs(
+                'banners',
+                'banner-'.now()->format('YmdHis').'.'.strtolower($request->file('image')->getClientOriginalExtension() ?: 'jpg'),
+                'public'
+            );
+            $validated['image_url'] = '/storage/'.$path;
+        }
+
+        unset($validated['image']);
+        if (array_key_exists('image_url', $validated) && $validated['image_url'] === null) {
+            unset($validated['image_url']);
+        }
 
         $updated = $this->configService->saveBanner($validated, $banner->id, $request->user());
 

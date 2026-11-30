@@ -11,7 +11,11 @@
         </div>
         <h1 class="mt-2 text-3xl font-black text-[#042562]">{{ product.name }}</h1>
         <p class="mt-3 text-sm leading-relaxed text-slate-600">{{ product.short_description }}</p>
-        <div class="mt-6 text-2xl font-black text-[#042562]">{{ money(product.base_price) }}</div>
+        <div v-if="product.price_visible !== false" class="mt-6 text-2xl font-black text-[#042562]">
+          {{ money(product.display_price ?? product.base_price) }}
+          <span v-if="product.price_includes_vat" class="ml-2 text-xs font-semibold text-slate-500">incl. VAT</span>
+        </div>
+        <div v-else class="mt-6 text-2xl font-black text-[#042562]">Request quote</div>
         <div class="mt-1 text-sm text-slate-500">SKU {{ product.sku }} · {{ product.available_stock || 0 }} available</div>
         <div class="mt-6 flex flex-wrap gap-3">
           <button type="button" class="rounded-lg bg-[#042562] px-5 py-3 text-xs font-bold uppercase tracking-wider text-white" @click="cart.addItem(product)">
