@@ -17,6 +17,7 @@ class WebsiteContent extends Model
         'content',
         'meta_title',
         'meta_description',
+        'hero_image_url',
         'sections_data',
         'is_published',
         'updated_by_user_id',

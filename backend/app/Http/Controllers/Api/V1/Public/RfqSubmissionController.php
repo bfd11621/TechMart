@@ -10,6 +10,7 @@ use App\Mail\AdminRfqNotificationMail;
 use App\Mail\CustomerRfqConfirmationMail;
 use App\Models\RfqItem;
 use App\Models\RfqRequest;
+use App\Services\MailSettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -76,27 +77,36 @@ class RfqSubmissionController extends Controller
             // 5. Load relationships for response and email rendering
             $rfq->load(['items.product', 'preferredStore', 'statusHistories']);
 
-            // 6. Asynchronous / Non-blocking Email Notifications
+            // 6. Email notifications using configured SMTP + recipients
+            $salesInbox = [];
             try {
-                $salesInbox = 'dagicreative16@gmail.com';
-                Mail::to($salesInbox)->send(new AdminRfqNotificationMail($rfq));
-                Log::info("Dispatched Admin RFQ notification email for {$rfq->rfq_number} to {$salesInbox}");
+                MailSettingsService::applyFromDatabase();
+                $salesInbox = MailSettingsService::notificationRecipients();
+                if (!empty($salesInbox)) {
+                    Mail::to($salesInbox)->send(new AdminRfqNotificationMail($rfq));
+                    Log::info("Dispatched Admin RFQ notification email for {$rfq->rfq_number} to ".implode(', ', $salesInbox));
+                }
 
-                // Deliver customer confirmation copy
                 if (!empty($rfq->customer_email)) {
                     Mail::to($rfq->customer_email)->send(new CustomerRfqConfirmationMail($rfq));
                     Log::info("Dispatched Customer RFQ confirmation email for {$rfq->rfq_number} to {$rfq->customer_email}");
                 }
             } catch (Throwable $mailEx) {
-                // Log email delivery issue without breaking customer transaction
                 Log::warning('RFQ notification email delivery notice: ' . $mailEx->getMessage(), [
                     'rfq_number' => $rfq->rfq_number,
                 ]);
             }
 
+            $adminNote = !empty($salesInbox)
+                ? 'Our sales desk was notified'
+                : 'Our sales desk will follow up';
+            $customerNote = !empty($rfq->customer_email)
+                ? " and a confirmation was sent to {$rfq->customer_email}"
+                : '';
+
             return $this->successResponse(
                 new RfqRequestResource($rfq),
-                "Your Request for Quotation has been received with reference {$rfq->rfq_number}. A copy was sent to dagicreative16@gmail.com and a confirmation was sent to {$rfq->customer_email}.",
+                "Your Request for Quotation has been received with reference {$rfq->rfq_number}. {$adminNote}{$customerNote}.",
                 201
             );
         } catch (Throwable $e) {

@@ -162,7 +162,7 @@
                 <div class="flex items-center gap-4 flex-1 min-w-0">
                   <div class="w-16 h-16 bg-[#F4F6FA] rounded-xl border border-slate-200 p-1 flex-shrink-0 flex items-center justify-center">
                     <img
-                      :src="item.product.primary_image_url || '/images/products/placeholder.png'"
+                      :src="resolveProductImage(item.product)"
                       :alt="item.product.name"
                       class="max-h-full max-w-full object-contain"
                     />
@@ -391,6 +391,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import { useCartStore } from '@/stores/cartStore';
 import { useNotificationStore } from '@/stores/notificationStore';
 import rfqService from '@/services/rfqService';
+import { resolveProductImage } from '@/utils/productImage';
 import {
   FileSpreadsheet,
   Trash2,

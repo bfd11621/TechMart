@@ -12,6 +12,7 @@ use App\Models\RfqRequest;
 use App\Models\Store;
 use App\Models\SystemSetting;
 use App\Models\User;
+use App\Services\MailSettingsService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Exception;
 use Illuminate\Support\Facades\DB;
@@ -323,8 +324,7 @@ class QuotationService
             : "Quotation PDF emailed to {$recipient}.";
 
         try {
-            config(['mail.mailers.smtp.timeout' => 20]);
-            Mail::purge('smtp');
+            MailSettingsService::applyFromDatabase();
             Mail::to($recipient)->send(new QuotationSentMail(
                 $quotation,
                 $note !== '' ? $note : null,
@@ -371,7 +371,8 @@ class QuotationService
                 'headquarters' => SystemSetting::get('company_address', '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa')
                     ?: '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa',
                 'phone' => SystemSetting::get('company_phone', '+251 94 642 8560') ?: '+251 94 642 8560',
-                'email' => 'dagicreative16@gmail.com',
+                'email' => SystemSetting::get('company_email', SystemSetting::get('mail_from_address', 'dagimw@iracktech.com'))
+                    ?: 'dagimw@iracktech.com',
                 'vat_number' => SystemSetting::get('pdf_vat_number', '') ?: '',
                 'logo_path' => SystemSetting::logoAbsolutePath(),
             ],

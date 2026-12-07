@@ -282,6 +282,7 @@ import { computed } from 'vue';
 import { useCartStore } from '@/stores/cartStore';
 import { useCompareStore } from '@/stores/compareStore';
 import { useNotificationStore } from '@/stores/notificationStore';
+import { resolveProductImage } from '@/utils/productImage';
 import {
   Check,
   Eye,
@@ -333,14 +334,7 @@ const stockLabel = computed(() => (
   stockQty.value > 0 ? `${stockQty.value} in stock` : 'Out of stock'
 ));
 
-const imageUrl = computed(() => {
-  const image = props.product.primary_image;
-  if (typeof image === 'string' && image) return image;
-  if (image?.url || image?.image_url) return image.url || image.image_url;
-  const gallery = props.product.images?.[0];
-  if (gallery?.url || gallery?.image_url) return gallery.url || gallery.image_url;
-  return props.product.primary_image_url || '/images/products/placeholder.png';
-});
+const imageUrl = computed(() => resolveProductImage(props.product));
 
 const addToCart = () => {
   cart.addItem(props.product, 1);

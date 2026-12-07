@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\RfqRequest;
+use App\Services\MailSettingsService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -20,9 +21,13 @@ class CustomerRfqConfirmationMail extends Mailable
 
     public function envelope(): Envelope
     {
+        $fromAddress = MailSettingsService::fromAddress();
+        $fromName = MailSettingsService::fromName();
+        $from = $fromAddress !== '' ? new Address($fromAddress, $fromName) : null;
+
         return new Envelope(
-            from: new Address('dagicreative16@gmail.com', 'iRACK IT Solution'),
-            replyTo: [new Address('dagicreative16@gmail.com', 'iRACK IT Solution')],
+            from: $from,
+            replyTo: $from ? [$from] : [],
             subject: "Quotation Request Acknowledgment — Reference: {$this->rfq->rfq_number}",
         );
     }

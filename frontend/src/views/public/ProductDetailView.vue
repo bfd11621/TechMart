@@ -73,8 +73,9 @@
             </button>
 
             <img
-              :src="activeImage || allImages[0]?.image_url || product.primary_image || '/images/products/placeholder.png'"
+              :src="activeImage || allImages[0]?.image_url || resolveProductImage(product)"
               :alt="product.name"
+              decoding="async"
               class="max-h-[320px] max-w-full object-contain drop-shadow transition-transform duration-300 hover:scale-105"
             />
 
@@ -481,6 +482,7 @@ import catalogService from '@/services/catalogService';
 import { useCartStore } from '@/stores/cartStore';
 import { useCompareStore } from '@/stores/compareStore';
 import { useNotificationStore } from '@/stores/notificationStore';
+import { resolveProductImage } from '@/utils/productImage';
 import {
   Home,
   ChevronRight,
@@ -523,16 +525,17 @@ const allImages = computed(() => {
   if (!product.value) return [];
   let list = [];
   if (product.value.images && product.value.images.length) {
-    list = product.value.images.map(img => ({
-      image_url: img.url || img.image_url,
-      is_primary: !!img.is_primary,
-    }));
-  } else if (product.value.primary_image || product.value.primary_image_url) {
-    const url = product.value.primary_image || product.value.primary_image_url;
-    list = [{ image_url: url, is_primary: true }];
+    list = product.value.images
+      .map((img) => ({
+        image_url: typeof img === 'string' ? img : (img.url || img.image_url),
+        is_primary: !!img.is_primary,
+      }))
+      .filter((img) => !!img.image_url);
+  } else {
+    const url = resolveProductImage(product.value, '');
+    if (url) list = [{ image_url: url, is_primary: true }];
   }
 
-  // Place primary image first
   return list.sort((a, b) => (b.is_primary ? 1 : 0) - (a.is_primary ? 1 : 0));
 });
 

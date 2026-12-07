@@ -67,6 +67,8 @@
               <img
                 :src="activeBanner.image_url"
                 :alt="activeBanner.title"
+                decoding="async"
+                fetchpriority="high"
                 class="absolute inset-0 h-full w-full object-contain object-center p-3 sm:p-4 transform group-hover:scale-[1.03] transition-transform duration-500"
               />
               <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#042562]/70 via-[#042562]/20 to-transparent px-5 pb-5 pt-16 flex items-end">
@@ -250,15 +252,14 @@
           </router-link>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          <ProductCard
-            v-for="product in featuredProducts"
-            :key="product.id"
-            :product="product"
-            view-mode="grid"
-            @quick-view="openQuickView"
-          />
+        <div v-if="!catalogReady" class="flex gap-5 overflow-hidden">
+          <div v-for="n in 4" :key="`feat-skel-${n}`" class="min-w-[23.5%] flex-1 h-80 rounded-xl bg-slate-100 animate-pulse"></div>
         </div>
+        <ProductCarousel
+          v-else
+          :products="featuredProducts"
+          @quick-view="openQuickView"
+        />
       </div>
     </section>
 
@@ -280,15 +281,14 @@
         </router-link>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        <ProductCard
-          v-for="product in recentProducts"
-          :key="product.id"
-          :product="product"
-          view-mode="grid"
-          @quick-view="openQuickView"
-        />
+      <div v-if="!catalogReady" class="flex gap-5 overflow-hidden">
+        <div v-for="n in 4" :key="`recent-skel-${n}`" class="min-w-[23.5%] flex-1 h-80 rounded-xl bg-slate-100 animate-pulse"></div>
       </div>
+      <ProductCarousel
+        v-else
+        :products="recentProducts"
+        @quick-view="openQuickView"
+      />
     </section>
 
     <!-- 6. Popular Manufacturer Brands -->
@@ -319,6 +319,8 @@
                 v-if="brand.logo_url"
                 :src="brand.logo_url"
                 :alt="brand.name"
+                loading="lazy"
+                decoding="async"
                 class="max-h-full max-w-full w-auto h-auto object-contain group-hover:scale-105 transition-transform"
                 @error="$event.target.style.display = 'none'"
               />
@@ -463,7 +465,7 @@
         <div class="space-y-3">
           <div class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">Contact</div>
           <h2 class="text-2xl font-black text-[#042562]">Office map</h2>
-          <p class="text-sm text-slate-600">3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa.</p>
+          <p class="text-sm text-slate-600">3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa.</p>
           <OfficeMap />
         </div>
       </div>
@@ -483,10 +485,11 @@ import { ref, computed, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import OfficeMap from '@/components/public/OfficeMap.vue';
-import ProductCard from '@/components/catalog/ProductCard.vue';
+import ProductCarousel from '@/components/catalog/ProductCarousel.vue';
 import QuickViewModal from '@/components/common/QuickViewModal.vue';
 import catalogService from '@/services/catalogService';
 import { configService } from '@/services/configService';
+import { useSettingsStore } from '@/stores/settingsStore';
 import {
   ArrowRight,
   FileSpreadsheet,
@@ -508,6 +511,7 @@ import {
 } from 'lucide-vue-next';
 
 const router = useRouter();
+const settings = useSettingsStore();
 
 const categories = ref([]);
 const brands = ref([]);
@@ -515,6 +519,7 @@ const featuredProducts = ref([]);
 const recentProducts = ref([]);
 const homeCounts = ref({ categories: 0, products: 0, brands: 0, stores: 0 });
 const statsReady = ref(false);
+const catalogReady = ref(false);
 
 // Dynamic CMS & Merchandising State
 const banners = ref([]);
@@ -579,33 +584,30 @@ const startBannerRotation = () => {
 
 onMounted(async () => {
   try {
-    const [catsRes, brandsRes, productsRes, bannersRes, settingsRes] = await Promise.all([
+    const [catsRes, brandsRes, productsRes, bannersRes, publicSettings] = await Promise.all([
       catalogService.getCategories(),
       catalogService.getBrands(),
-      catalogService.getProducts({ per_page: 12 }),
+      catalogService.getProducts({ per_page: 24, sort: 'newest' }),
       configService.getPublicBanners().catch(() => ({ data: [] })),
-      configService.getPublicSettings().catch(() => ({ data: {} })),
+      settings.loadPublic().catch(() => ({ merchandising: {}, stats: {} })),
     ]);
 
     categories.value = catsRes.data || [];
     brands.value = brandsRes.data || [];
 
     const all = productsRes.data || [];
-    featuredProducts.value = all.filter(p => p.is_featured).slice(0, 4);
-    if (featuredProducts.value.length === 0) {
-      featuredProducts.value = all.slice(0, 4);
-    }
-    recentProducts.value = all.slice(0, 4);
+    const featured = all.filter((p) => p.is_featured);
+    featuredProducts.value = (featured.length ? featured : all).slice(0, 12);
+    recentProducts.value = all.slice(0, 12);
+    catalogReady.value = true;
 
-    // Apply CMS Banners & Merchandising
-    if (bannersRes && bannersRes.data && bannersRes.data.length > 0) {
+    if (bannersRes?.data?.length) {
       banners.value = bannersRes.data;
       startBannerRotation();
     }
-    if (settingsRes && settingsRes.data && settingsRes.data.merchandising) {
-      merchandisingSettings.value = settingsRes.data.merchandising;
-    }
-    const stats = settingsRes?.data?.stats || {};
+
+    merchandisingSettings.value = publicSettings?.merchandising || settings.merchandising || {};
+    const stats = publicSettings?.stats || settings.stats || {};
     homeCounts.value = {
       categories: stats.categories ?? categories.value.length,
       products: stats.products ?? (productsRes.meta?.pagination?.total ?? all.length),
@@ -615,6 +617,7 @@ onMounted(async () => {
     statsReady.value = true;
   } catch (err) {
     console.error('Failed to load showroom data', err);
+    catalogReady.value = true;
     statsReady.value = true;
   }
 });

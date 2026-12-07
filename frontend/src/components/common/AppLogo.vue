@@ -145,14 +145,14 @@ const symbolSizeClasses = computed(() => {
 const imageSizeClasses = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'h-9 max-w-[150px]';
+      return 'h-10 max-w-[160px]';
     case 'lg':
-      return 'h-16 max-w-[240px]';
+      return 'h-[4.25rem] max-w-[280px]';
     case 'xl':
-      return 'h-20 max-w-[280px]';
+      return 'h-24 max-w-[320px]';
     case 'md':
     default:
-      return 'h-12 max-w-[200px]';
+      return 'h-14 max-w-[220px]';
   }
 });
 

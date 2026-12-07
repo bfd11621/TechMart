@@ -55,7 +55,7 @@
             </button>
             <div class="w-12 h-12 bg-white rounded border border-slate-200 flex-shrink-0 flex items-center justify-center p-1">
               <img
-                :src="product.primary_image_url || '/images/products/placeholder.png'"
+                :src="resolveProductImage(product)"
                 :alt="product.name"
                 class="max-h-full max-w-full object-contain"
               />
@@ -102,6 +102,7 @@
 
 <script setup>
 import { useCompareStore } from '@/stores/compareStore';
+import { resolveProductImage } from '@/utils/productImage';
 import { Scale, X, ChevronUp, ArrowRight } from 'lucide-vue-next';
 
 const compare = useCompareStore();

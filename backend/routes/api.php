@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V1\Admin\AnalyticsController;
 use App\Http\Controllers\Api\V1\Admin\BrandController;
 use App\Http\Controllers\Api\V1\Admin\CategoryController;
 use App\Http\Controllers\Api\V1\Admin\ConfigurationController;
+use App\Http\Controllers\Api\V1\Admin\InquiryController;
 use App\Http\Controllers\Api\V1\Admin\InventoryController;
 use App\Http\Controllers\Api\V1\Admin\PermissionController;
 use App\Http\Controllers\Api\V1\Admin\ProductController;
@@ -23,6 +24,7 @@ use App\Http\Controllers\Api\V1\Public\CatalogController;
 use App\Http\Controllers\Api\V1\Public\ContactController;
 use App\Http\Controllers\Api\V1\Public\PublicConfigurationController;
 use App\Http\Controllers\Api\V1\Public\RfqSubmissionController;
+use App\Http\Controllers\Api\V1\Public\SupportChatController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -47,6 +49,7 @@ Route::prefix('v1')->group(function () {
         Route::get('/products/{slug}', [CatalogController::class, 'showProduct']);
         Route::get('/products/{product}/datasheet', [CatalogController::class, 'downloadDatasheet']);
         Route::post('/contact', [ContactController::class, 'submit'])->middleware('throttle:10,1');
+        Route::post('/support-chat', [SupportChatController::class, 'ask'])->middleware('throttle:30,1');
         Route::post('/rfqs', [RfqSubmissionController::class, 'store'])->middleware('throttle:10,1');
         Route::get('/settings', [PublicConfigurationController::class, 'settings']);
         Route::get('/banners', [PublicConfigurationController::class, 'banners']);
@@ -151,6 +154,13 @@ Route::prefix('v1')->group(function () {
             Route::delete('/{rfq}', [RfqManagementController::class, 'destroy'])->middleware('check.permission:quotations.delete');
         });
 
+        // Company registrations & contact inquiries
+        Route::prefix('inquiries')->group(function () {
+            Route::get('/', [InquiryController::class, 'index'])->middleware('check.permission:quotations.view');
+            Route::get('/{inquiry}', [InquiryController::class, 'show'])->middleware('check.permission:quotations.view');
+            Route::delete('/{inquiry}', [InquiryController::class, 'destroy'])->middleware('check.permission:quotations.delete');
+        });
+
         // Multi-Store Inventory Management
         Route::prefix('inventory')->group(function () {
             Route::get('/', [InventoryController::class, 'index'])->middleware('check.permission:inventory.view');
@@ -231,7 +241,7 @@ Route::prefix('v1')->group(function () {
         // Website Content CMS Management
         Route::prefix('content')->group(function () {
             Route::get('/{slug}', [ConfigurationController::class, 'getPageContent'])->middleware('check.permission:settings.view');
-            Route::put('/{slug}', [ConfigurationController::class, 'updatePageContent'])->middleware('check.permission:settings.update');
+            Route::match(['put', 'post'], '/{slug}', [ConfigurationController::class, 'updatePageContent'])->middleware('check.permission:settings.update');
         });
     });
 });

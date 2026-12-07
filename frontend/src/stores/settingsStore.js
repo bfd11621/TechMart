@@ -12,6 +12,10 @@ export const useSettingsStore = defineStore('settings', () => {
     company_name: 'iRACK IT Solution',
     company_logo_url: '',
   });
+  const merchandising = ref({});
+  const stats = ref({});
+  const loadedPublic = ref(false);
+  let publicLoadPromise = null;
 
   const currencyCode = computed(() => system.value.currency_code || system.value.currency_symbol || 'ETB');
   const logoUrl = computed(() => {
@@ -36,10 +40,33 @@ export const useSettingsStore = defineStore('settings', () => {
     if (res?.data?.company) applyCompany(res.data.company);
   }
 
-  async function loadPublic() {
-    const res = await configService.getPublicSettings();
-    if (res?.data?.system) applySystem(res.data.system);
-    if (res?.data?.company) applyCompany(res.data.company);
+  async function loadPublic(force = false) {
+    if (!force && loadedPublic.value) {
+      return { company: company.value, system: system.value, merchandising: merchandising.value, stats: stats.value };
+    }
+    if (!force && publicLoadPromise) return publicLoadPromise;
+
+    publicLoadPromise = (async () => {
+      const res = await configService.getPublicSettings();
+      if (res?.data?.system) applySystem(res.data.system);
+      if (res?.data?.company) applyCompany(res.data.company);
+      if (res?.data?.merchandising) merchandising.value = res.data.merchandising;
+      if (res?.data?.stats) stats.value = res.data.stats;
+      loadedPublic.value = true;
+      return {
+        company: company.value,
+        system: system.value,
+        merchandising: merchandising.value,
+        stats: stats.value,
+        raw: res?.data || {},
+      };
+    })();
+
+    try {
+      return await publicLoadPromise;
+    } finally {
+      publicLoadPromise = null;
+    }
   }
 
   function formatCurrency(val) {
@@ -57,5 +84,19 @@ export const useSettingsStore = defineStore('settings', () => {
     return `${code} ${amount.toLocaleString()}`;
   }
 
-  return { system, company, currencyCode, logoUrl, load, loadPublic, applySystem, applyCompany, formatCurrency, formatCurrencyShort };
+  return {
+    system,
+    company,
+    merchandising,
+    stats,
+    loadedPublic,
+    currencyCode,
+    logoUrl,
+    load,
+    loadPublic,
+    applySystem,
+    applyCompany,
+    formatCurrency,
+    formatCurrencyShort,
+  };
 });

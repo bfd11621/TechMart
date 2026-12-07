@@ -35,7 +35,7 @@
         <div class="flex flex-col items-center justify-center bg-[#F4F6FA] rounded-xl p-6 border border-slate-200">
           <div class="relative w-full aspect-square flex items-center justify-center">
             <img
-              :src="product.primary_image_url || '/images/products/placeholder.png'"
+              :src="resolveProductImage(product)"
               :alt="product.name"
               class="max-h-full max-w-full object-contain drop-shadow"
             />
@@ -166,6 +166,7 @@ import { ref } from 'vue';
 import { useCartStore } from '@/stores/cartStore';
 import { useCompareStore } from '@/stores/compareStore';
 import { useNotificationStore } from '@/stores/notificationStore';
+import { resolveProductImage } from '@/utils/productImage';
 import {
   X,
   CheckCircle2,

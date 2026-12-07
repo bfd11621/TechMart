@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inquiry;
+use App\Services\MailSettingsService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -49,23 +50,27 @@ class ContactController extends Controller
         $reference = 'INQ-'.str_pad((string) $inquiry->id, 6, '0', STR_PAD_LEFT);
 
         try {
-            $body = implode("\n", [
-                'Reference: '.$reference,
-                'Type: '.$type,
-                'Name: '.$inquiry->name,
-                'Email: '.$inquiry->email,
-                'Phone: '.($inquiry->phone ?: '—'),
-                'Company: '.($inquiry->company ?: '—'),
-                'Subject: '.$inquiry->subject,
-                '',
-                $inquiry->message,
-            ]);
-            Mail::raw($body, function ($message) use ($inquiry, $reference, $type) {
-                $label = $type === 'registration' ? 'Customer registration' : 'Contact inquiry';
-                $message->to('dagicreative16@gmail.com')
-                    ->replyTo($inquiry->email, $inquiry->name)
-                    ->subject($label.' '.$reference.' — '.$inquiry->name);
-            });
+            MailSettingsService::applyFromDatabase();
+            $recipients = MailSettingsService::notificationRecipients();
+            if (!empty($recipients)) {
+                $body = implode("\n", [
+                    'Reference: '.$reference,
+                    'Type: '.$type,
+                    'Name: '.$inquiry->name,
+                    'Email: '.$inquiry->email,
+                    'Phone: '.($inquiry->phone ?: '—'),
+                    'Company: '.($inquiry->company ?: '—'),
+                    'Subject: '.$inquiry->subject,
+                    '',
+                    $inquiry->message,
+                ]);
+                Mail::raw($body, function ($message) use ($inquiry, $reference, $type, $recipients) {
+                    $label = $type === 'registration' ? 'Customer registration' : 'Contact inquiry';
+                    $message->to($recipients)
+                        ->replyTo($inquiry->email, $inquiry->name)
+                        ->subject($label.' '.$reference.' — '.$inquiry->name);
+                });
+            }
         } catch (\Throwable $e) {
             Log::warning('Inquiry mail failed for '.$reference.': '.$e->getMessage());
         }

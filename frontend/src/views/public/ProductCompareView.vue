@@ -89,7 +89,7 @@
             <div class="flex flex-col items-center text-center">
               <div class="w-24 h-24 p-2 bg-[#F4F6FA] rounded-xl border border-slate-200 flex items-center justify-center mb-3">
                 <img
-                  :src="product.primary_image_url || '/images/products/placeholder.png'"
+                  :src="resolveProductImage(product)"
                   :alt="product.name"
                   class="max-h-full max-w-full object-contain"
                 />
@@ -225,6 +225,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 import { useCompareStore } from '@/stores/compareStore';
 import { useCartStore } from '@/stores/cartStore';
 import { useNotificationStore } from '@/stores/notificationStore';
+import { resolveProductImage } from '@/utils/productImage';
 import {
   Scale,
   Plus,

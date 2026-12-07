@@ -182,6 +182,12 @@ const routes = [
     meta: { requiresAuth: true, permission: 'inventory.view', title: 'Multi-Store Inventory' },
   },
   {
+    path: '/admin/registrations',
+    name: 'admin-registrations',
+    component: () => import('@/views/admin/RegisteredCompaniesView.vue'),
+    meta: { requiresAuth: true, permission: 'quotations.view', title: 'Registered Companies' },
+  },
+  {
     path: '/admin/rfqs',
     name: 'admin-rfqs',
     component: () => import('@/views/admin/RfqManagementView.vue'),

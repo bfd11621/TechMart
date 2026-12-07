@@ -260,6 +260,7 @@ const socialLinks = computed(() => {
     { key: 'twitter', label: 'X / Twitter', url: links.twitter },
     { key: 'youtube', label: 'YouTube', url: links.youtube },
     { key: 'facebook', label: 'Facebook', url: links.facebook },
+    { key: 'tiktok', label: 'TikTok', url: links.tiktok },
   ].filter((item) => typeof item.url === 'string' && item.url.trim().startsWith('http'));
 });
 

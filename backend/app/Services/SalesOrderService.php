@@ -532,10 +532,12 @@ class SalesOrderService
         $pdf = Pdf::loadView('pdf.sales-order', [
             'order' => $order,
             'company' => [
-                'name' => 'iRACK TECH-MART',
-                'address' => '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa',
-                'phone' => '+251 94 642 8560',
-                'email' => 'dagicreative16@gmail.com',
+                'name' => \App\Models\SystemSetting::get('company_name', 'iRACK TECH-MART') ?: 'iRACK TECH-MART',
+                'address' => \App\Models\SystemSetting::get('company_address', '3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa')
+                    ?: '3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa',
+                'phone' => \App\Models\SystemSetting::get('company_phone', '+251 94 642 8560') ?: '+251 94 642 8560',
+                'email' => \App\Models\SystemSetting::get('company_email', \App\Models\SystemSetting::get('mail_from_address', 'dagimw@iracktech.com'))
+                    ?: 'dagimw@iracktech.com',
                 'logo_path' => \App\Models\SystemSetting::logoAbsolutePath(),
             ],
         ]);

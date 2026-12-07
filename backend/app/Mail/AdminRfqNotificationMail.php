@@ -3,6 +3,7 @@
 namespace App\Mail;
 
 use App\Models\RfqRequest;
+use App\Services\MailSettingsService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -20,8 +21,11 @@ class AdminRfqNotificationMail extends Mailable
 
     public function envelope(): Envelope
     {
+        $fromAddress = MailSettingsService::fromAddress();
+        $fromName = MailSettingsService::fromName();
+
         return new Envelope(
-            from: new Address('dagicreative16@gmail.com', 'iRACK IT Solution'),
+            from: $fromAddress !== '' ? new Address($fromAddress, $fromName) : null,
             replyTo: $this->rfq->customer_email
                 ? [new Address($this->rfq->customer_email, $this->rfq->customer_name ?: 'Customer')]
                 : [],

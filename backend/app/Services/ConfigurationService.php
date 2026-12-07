@@ -165,16 +165,22 @@ class ConfigurationService
     {
         return DB::transaction(function () use ($slug, $data, $user) {
             $content = WebsiteContent::firstOrNew(['slug' => $slug]);
-            $content->fill([
+            $payload = [
                 'title' => $data['title'],
                 'subtitle' => $data['subtitle'] ?? null,
                 'content' => $data['content'] ?? null,
                 'meta_title' => $data['meta_title'] ?? $data['title'],
                 'meta_description' => $data['meta_description'] ?? null,
                 'sections_data' => $data['sections_data'] ?? null,
-                'is_published' => $data['is_published'] ?? true,
+                'is_published' => filter_var($data['is_published'] ?? true, FILTER_VALIDATE_BOOLEAN),
                 'updated_by_user_id' => $user->id,
-            ]);
+            ];
+
+            if (array_key_exists('hero_image_url', $data)) {
+                $payload['hero_image_url'] = $data['hero_image_url'];
+            }
+
+            $content->fill($payload);
             $content->save();
 
             AuditService::log('CONTENT_PAGE_UPDATED', $content, null, [
@@ -192,12 +198,20 @@ class ConfigurationService
     public function testEmailConnection(array $config, ?User $user = null): array
     {
         try {
-            $testRecipient = $config['test_recipient'] ?? ($user?->email ?? 'dagimw@iracktech.com');
-            if (!$testRecipient) {
-                $testRecipient = 'dagimw@iracktech.com';
+            MailSettingsService::applyFromDatabase();
+
+            $testRecipient = $config['test_recipient']
+                ?? ($user?->email)
+                ?? (MailSettingsService::notificationRecipients()[0] ?? null)
+                ?? MailSettingsService::fromAddress();
+
+            if (!$testRecipient || !filter_var($testRecipient, FILTER_VALIDATE_EMAIL)) {
+                return [
+                    'success' => false,
+                    'message' => 'No valid test recipient. Set RFQ recipients or mail from address in Email settings.',
+                ];
             }
 
-            // Retrieve or construct sample RFQ model
             $sampleRfq = null;
             try {
                 $sampleRfq = \App\Models\RfqRequest::with(['items.product', 'preferredStore'])->latest()->first();
@@ -208,13 +222,13 @@ class ConfigurationService
             if (!$sampleRfq) {
                 $sampleRfq = new \App\Models\RfqRequest([
                     'rfq_number' => 'RFQ-' . date('Y') . '-SAMPLE',
-                    'customer_name' => 'Dr. Khalid Al-Mansour',
-                    'company_name' => 'Saudi Cloud & Datacenter Systems Ltd.',
-                    'customer_email' => 'khalid.mansour@saudicloud.sa',
-                    'customer_phone' => '+966 50 123 4567',
-                    'location' => 'Riyadh Datacenter Hub 2, Olaya, Riyadh',
-                    'city' => 'Riyadh',
-                    'customer_notes' => 'Tier-III datacenter expansion. Need formal quotation and OEM warranty confirmation.',
+                    'customer_name' => 'Test Customer',
+                    'company_name' => SystemSetting::get('company_name', 'iRACK IT Solution'),
+                    'customer_email' => $testRecipient,
+                    'customer_phone' => SystemSetting::get('company_phone', ''),
+                    'location' => SystemSetting::get('company_address', 'Addis Ababa'),
+                    'city' => 'Addis Ababa',
+                    'customer_notes' => 'SMTP connection test from System Settings.',
                     'submitted_at' => now(),
                 ]);
 
@@ -222,28 +236,26 @@ class ConfigurationService
                     'name' => 'PowerEdge R760 Enterprise 2U Rack Server',
                     'sku' => 'SRV-PE-R760-01',
                 ]);
-                $sampleProduct2 = new \App\Models\Product([
-                    'name' => 'Nexus 9300 48-Port 100GbE Spine-Leaf Switch',
-                    'sku' => 'NET-NX-9300-48',
-                ]);
-
-                $item1 = new \App\Models\RfqItem(['quantity' => 4]);
+                $item1 = new \App\Models\RfqItem(['quantity' => 1]);
                 $item1->setRelation('product', $sampleProduct1);
-
-                $item2 = new \App\Models\RfqItem(['quantity' => 2]);
-                $item2->setRelation('product', $sampleProduct2);
-
-                $sampleRfq->setRelation('items', collect([$item1, $item2]));
+                $sampleRfq->setRelation('items', collect([$item1]));
             }
 
             $mailer = config('mail.default', 'log');
+            $host = config('mail.mailers.smtp.host');
 
             try {
                 Mail::to($testRecipient)->send(new \App\Mail\AdminRfqNotificationMail($sampleRfq));
-                $sentStatus = "Quotation alert email successfully dispatched to {$testRecipient} via [{$mailer}] mail driver. Reference: {$sampleRfq->rfq_number}.";
+                $sentStatus = "Test email dispatched to {$testRecipient} via [{$mailer}]".($host ? " ({$host})" : '').". Reference: {$sampleRfq->rfq_number}.";
             } catch (\Throwable $mailErr) {
                 \Illuminate\Support\Facades\Log::info("Admin RFQ notification mail test for {$testRecipient}: " . $mailErr->getMessage());
-                $sentStatus = "Notice: SMTP delivery threw: " . $mailErr->getMessage() . ". The RFQ alert was rendered and written to backend/storage/logs/laravel.log.";
+                return [
+                    'success' => false,
+                    'message' => 'SMTP delivery failed: '.$mailErr->getMessage(),
+                    'recipient' => $testRecipient,
+                    'mailer' => $mailer,
+                    'host' => $host,
+                ];
             }
 
             return [
@@ -252,6 +264,8 @@ class ConfigurationService
                 'recipient' => $testRecipient,
                 'rfq_number' => $sampleRfq->rfq_number,
                 'mailer' => $mailer,
+                'host' => $host,
+                'from' => MailSettingsService::fromAddress(),
             ];
         } catch (\Throwable $e) {
             return [
@@ -345,6 +359,7 @@ class ConfigurationService
                     'twitter' => 'https://twitter.com/irack_it',
                     'youtube' => 'https://youtube.com/@irack-it',
                     'facebook' => '',
+                    'tiktok' => '',
                 ],
             ],
             'system' => [

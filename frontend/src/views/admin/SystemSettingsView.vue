@@ -305,6 +305,15 @@
                   class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300"
                 />
               </div>
+              <div>
+                <label class="block font-medium text-slate-600 mb-1">TikTok</label>
+                <input
+                  v-model="formCompany.social_links.tiktok"
+                  type="url"
+                  placeholder="https://tiktok.com/@..."
+                  class="w-full bg-[#F4F6FA] text-xs rounded-lg px-3 py-2 border border-slate-300"
+                />
+              </div>
             </div>
           </div>
 
@@ -364,6 +373,38 @@
               </div>
             </div>
 
+            <div class="rounded-xl border border-slate-200 bg-[#F4F6FA] p-4 space-y-3">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">About page hero image</label>
+                  <p class="text-[10px] text-slate-500">Shown beside the About story. PNG/JPG/WEBP/SVG · max 4 MB.</p>
+                </div>
+                <button
+                  v-if="cmsHeroPreview || cmsForm.hero_image_url"
+                  type="button"
+                  class="px-3 py-1.5 rounded-lg border border-slate-300 text-slate-600 font-bold"
+                  @click="clearCmsHero"
+                >
+                  Remove
+                </button>
+              </div>
+              <div class="h-36 w-full max-w-md rounded-lg bg-white border border-slate-200 flex items-center justify-center overflow-hidden">
+                <img
+                  v-if="cmsHeroPreview || cmsForm.hero_image_url"
+                  :src="cmsHeroPreview || cmsForm.hero_image_url"
+                  alt="About hero preview"
+                  class="max-h-full max-w-full object-contain"
+                />
+                <span v-else class="text-slate-400 font-medium">No image selected</span>
+              </div>
+              <input
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                class="block w-full text-[11px] text-slate-600"
+                @change="onCmsHeroSelected"
+              />
+            </div>
+
             <div>
               <label class="block font-bold text-slate-700 mb-1">Page Body Content (Markdown / Text) *</label>
               <textarea
@@ -372,6 +413,34 @@
                 required
                 class="w-full bg-[#F4F6FA] font-mono text-xs rounded-lg p-3 border border-slate-300 focus:outline-none focus:border-[#1865C0] leading-relaxed"
               ></textarea>
+            </div>
+
+            <div v-if="selectedCmsSlug === 'about-us'" class="space-y-3 rounded-xl border border-slate-200 p-4">
+              <div class="flex items-center justify-between">
+                <h4 class="font-bold text-slate-700 uppercase tracking-wider">About metrics cards</h4>
+                <button type="button" class="text-[#1865C0] font-bold" @click="addCmsStat">+ Add metric</button>
+              </div>
+              <div
+                v-for="(stat, idx) in cmsForm.sections_data.stats"
+                :key="`stat-${idx}`"
+                class="grid grid-cols-1 md:grid-cols-12 gap-2 items-end"
+              >
+                <div class="md:col-span-3">
+                  <label class="block font-medium text-slate-600 mb-1">Value</label>
+                  <input v-model="stat.value" type="text" class="w-full bg-[#F4F6FA] rounded-lg px-3 py-2 border border-slate-300" />
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block font-medium text-slate-600 mb-1">Label</label>
+                  <input v-model="stat.label" type="text" class="w-full bg-[#F4F6FA] rounded-lg px-3 py-2 border border-slate-300" />
+                </div>
+                <div class="md:col-span-4">
+                  <label class="block font-medium text-slate-600 mb-1">Hint</label>
+                  <input v-model="stat.hint" type="text" class="w-full bg-[#F4F6FA] rounded-lg px-3 py-2 border border-slate-300" />
+                </div>
+                <div class="md:col-span-1">
+                  <button type="button" class="w-full py-2 text-red-600 font-bold" @click="removeCmsStat(idx)">×</button>
+                </div>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1004,16 +1073,28 @@ const formCompany = ref({
   company_description: '',
   header_tagline: '',
   header_location: '',
-  social_links: { linkedin: '', twitter: '', youtube: '', facebook: '' },
+  social_links: { linkedin: '', twitter: '', youtube: '', facebook: '', tiktok: '' },
 });
 
 const selectedCmsSlug = ref('about-us');
+const cmsHeroFile = ref(null);
+const cmsHeroPreview = ref('');
+const removeCmsHero = ref(false);
 const cmsForm = ref({
   title: '',
   subtitle: '',
   content: '',
   meta_title: '',
   meta_description: '',
+  hero_image_url: '',
+  sections_data: {
+    stats: [
+      { value: '500+', label: 'Enterprise Datacenters', hint: 'Equipped with iRACK enclosures' },
+      { value: '15,000+', label: 'Server Cabinets Deployed', hint: '42U & 48U high-density configurations' },
+      { value: '3 Hubs', label: 'Fulfillment Centers', hint: 'Central HQ, Downtown, Airport Terminal' },
+      { value: '99.999%', label: 'Hardware Reliability', hint: 'Strict factory pre-testing & burn-in' },
+    ],
+  },
   is_published: true,
 });
 
@@ -1238,11 +1319,53 @@ async function saveCompanySettings() {
 }
 
 // CMS Pages
+function ensureCmsStats() {
+  if (!cmsForm.value.sections_data || typeof cmsForm.value.sections_data !== 'object') {
+    cmsForm.value.sections_data = { stats: [] };
+  }
+  if (!Array.isArray(cmsForm.value.sections_data.stats)) {
+    cmsForm.value.sections_data.stats = [];
+  }
+}
+
+function onCmsHeroSelected(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  cmsHeroFile.value = file;
+  removeCmsHero.value = false;
+  cmsHeroPreview.value = URL.createObjectURL(file);
+}
+
+function clearCmsHero() {
+  cmsHeroFile.value = null;
+  cmsHeroPreview.value = '';
+  removeCmsHero.value = true;
+  cmsForm.value.hero_image_url = '';
+}
+
+function addCmsStat() {
+  ensureCmsStats();
+  cmsForm.value.sections_data.stats.push({ value: '', label: '', hint: '' });
+}
+
+function removeCmsStat(idx) {
+  ensureCmsStats();
+  cmsForm.value.sections_data.stats.splice(idx, 1);
+}
+
 async function fetchCmsPage() {
   try {
+    cmsHeroFile.value = null;
+    cmsHeroPreview.value = '';
+    removeCmsHero.value = false;
     const res = await configService.getPageContent(selectedCmsSlug.value);
     if (res.data) {
-      cmsForm.value = { ...res.data };
+      cmsForm.value = {
+        ...cmsForm.value,
+        ...res.data,
+        sections_data: res.data.sections_data || cmsForm.value.sections_data,
+      };
+      ensureCmsStats();
     }
   } catch (err) {
     console.warn('CMS page fetch error:', err);
@@ -1252,7 +1375,39 @@ async function fetchCmsPage() {
 async function saveCmsPage() {
   saving.value = true;
   try {
-    await configService.updatePageContent(selectedCmsSlug.value, cmsForm.value);
+    ensureCmsStats();
+    let payload = {
+      ...cmsForm.value,
+      remove_hero_image: removeCmsHero.value,
+    };
+
+    if (cmsHeroFile.value || removeCmsHero.value) {
+      const formData = new FormData();
+      formData.append('_method', 'PUT');
+      formData.append('title', cmsForm.value.title || '');
+      formData.append('subtitle', cmsForm.value.subtitle || '');
+      formData.append('content', cmsForm.value.content || '');
+      formData.append('meta_title', cmsForm.value.meta_title || '');
+      formData.append('meta_description', cmsForm.value.meta_description || '');
+      formData.append('is_published', cmsForm.value.is_published ? '1' : '0');
+      formData.append('sections_data', JSON.stringify(cmsForm.value.sections_data || {}));
+      formData.append('remove_hero_image', removeCmsHero.value ? '1' : '0');
+      if (cmsHeroFile.value) formData.append('hero_image', cmsHeroFile.value);
+      payload = formData;
+    }
+
+    const response = await configService.updatePageContent(selectedCmsSlug.value, payload);
+    if (response?.data) {
+      cmsForm.value = {
+        ...cmsForm.value,
+        ...response.data,
+        sections_data: response.data.sections_data || cmsForm.value.sections_data,
+      };
+      ensureCmsStats();
+    }
+    cmsHeroFile.value = null;
+    cmsHeroPreview.value = '';
+    removeCmsHero.value = false;
     notify.success(`Page '${cmsForm.value.title}' saved successfully`);
   } catch (err) {
     notify.error('Failed to save CMS page');

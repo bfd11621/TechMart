@@ -31,10 +31,10 @@
     <!-- Main Navigation Bar -->
     <nav class="bg-white sticky top-0 z-40 border-b border-slate-200 shadow-xs">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex items-center justify-between h-20 gap-4">
+        <div class="flex items-center justify-between h-[5.25rem] gap-4">
           <!-- Brand Logo with official iRACK TECH-MART logo -->
           <router-link to="/" class="flex items-center group flex-shrink-0">
-            <AppLogo variant="dark" size="md" layout="horizontal" />
+            <AppLogo variant="dark" size="lg" layout="horizontal" />
           </router-link>
 
           <!-- Search Bar (Desktop) -->
@@ -308,150 +308,91 @@
 
     <!-- Persistent Floating Product Compare Drawer -->
     <CompareDrawer />
+    <SupportChatWidget />
 
     <!-- Professional Enterprise Footer -->
-    <footer class="bg-[#042562] text-slate-300 pt-16 pb-8 border-t border-navy-800">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 pb-12 border-b border-navy-700/60">
-          <!-- Col 1: Brand & Overview -->
-          <div class="lg:col-span-2 space-y-4">
-            <router-link to="/">
-              <AppLogo variant="light" size="md" layout="horizontal" />
+    <footer class="relative overflow-hidden bg-gradient-to-br from-[#021840] via-[#042562] to-[#063485] text-slate-300 pt-14 pb-8">
+      <div class="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:22px_22px]"></div>
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 gap-10 pb-10 md:grid-cols-2 lg:grid-cols-12 lg:gap-8 border-b border-white/10">
+          <div class="lg:col-span-5 space-y-5">
+            <router-link to="/" class="inline-block">
+              <AppLogo variant="light" size="lg" layout="horizontal" />
             </router-link>
-            <p class="text-xs text-slate-300 leading-relaxed max-w-sm">
+            <p class="text-sm text-slate-300/90 leading-relaxed max-w-md">
               {{ companyDescription }}
             </p>
-            <div v-if="socialLinks.length" class="flex flex-wrap items-center gap-2 pt-1">
+            <div v-if="socialLinks.length" class="flex flex-wrap items-center gap-2">
               <a
                 v-for="link in socialLinks"
                 :key="link.key"
                 :href="link.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-blue-800/80 bg-blue-950/40 px-2.5 py-1.5 text-[11px] font-semibold text-blue-100 hover:bg-white/10 hover:text-white transition-colors"
+                class="inline-flex items-center gap-1.5 rounded-md border border-white/15 bg-white/5 px-3 py-1.5 text-[11px] font-semibold text-blue-100 hover:bg-[#1865C0] hover:border-[#1865C0] hover:text-white transition-colors"
               >
                 <Share2 class="w-3.5 h-3.5" />
                 {{ link.label }}
               </a>
             </div>
-            <div class="flex items-center gap-3 pt-2">
-              <span class="inline-flex items-center gap-1.5 text-xs text-emerald-400 bg-emerald-950/60 border border-emerald-800/80 px-2.5 py-1 rounded font-semibold">
-                <CheckCircle2 class="w-3.5 h-3.5" /> ISO 9001 Certified Supplier
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-300 bg-emerald-950/50 border border-emerald-700/50 px-2.5 py-1 rounded font-semibold">
+                <CheckCircle2 class="w-3.5 h-3.5" /> ISO 9001
               </span>
-              <span class="inline-flex items-center gap-1.5 text-xs text-blue-300 bg-blue-950/60 border border-blue-800/80 px-2.5 py-1 rounded font-semibold">
+              <span class="inline-flex items-center gap-1.5 text-[11px] text-blue-200 bg-blue-950/50 border border-blue-700/50 px-2.5 py-1 rounded font-semibold">
                 <ShieldCheck class="w-3.5 h-3.5 text-[#1865C0]" /> Tier-1 Warranty
               </span>
             </div>
           </div>
 
-          <!-- Col 2: Showroom Solutions -->
-          <div>
-            <h4 class="text-xs font-black uppercase tracking-wider text-white mb-4 border-b border-blue-900 pb-2">
-              Hardware Solutions
+          <div class="lg:col-span-2">
+            <h4 class="text-xs font-black uppercase tracking-wider text-white mb-4">
+              Hardware
             </h4>
             <ul class="space-y-2.5 text-xs">
-              <li>
-                <router-link to="/catalog?category=servers-and-workstations" class="hover:text-white transition-colors">
-                  Rack & Tower Servers
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/catalog?category=networking-equipment" class="hover:text-white transition-colors">
-                  Core & Managed Switches
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/catalog?category=storage-solutions" class="hover:text-white transition-colors">
-                  Enterprise SAN & NAS Storage
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/catalog?category=power-solutions" class="hover:text-white transition-colors">
-                  Online Double-Conversion UPS
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/catalog?category=data-center-infrastructure" class="hover:text-white transition-colors">
-                  42U/48U Server Cabinets
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/catalog?category=security-solutions" class="hover:text-white transition-colors">
-                  Next-Gen Firewalls
-                </router-link>
-              </li>
+              <li><router-link to="/catalog?category=servers-and-workstations" class="hover:text-white transition-colors">Servers</router-link></li>
+              <li><router-link to="/catalog?category=networking-equipment" class="hover:text-white transition-colors">Networking</router-link></li>
+              <li><router-link to="/catalog?category=storage-solutions" class="hover:text-white transition-colors">Storage</router-link></li>
+              <li><router-link to="/catalog?category=power-solutions" class="hover:text-white transition-colors">UPS & Power</router-link></li>
+              <li><router-link to="/catalog?category=data-center-infrastructure" class="hover:text-white transition-colors">Racks</router-link></li>
+              <li><router-link to="/catalog?category=security-solutions" class="hover:text-white transition-colors">Security</router-link></li>
             </ul>
           </div>
 
-          <!-- Col 3: Company & Information -->
-          <div>
-            <h4 class="text-xs font-black uppercase tracking-wider text-white mb-4 border-b border-blue-900 pb-2">
-              Company & Portals
+          <div class="lg:col-span-2">
+            <h4 class="text-xs font-black uppercase tracking-wider text-white mb-4">
+              Company
             </h4>
             <ul class="space-y-2.5 text-xs">
-              <li>
-                <router-link to="/about" class="hover:text-white transition-colors">
-                  About iRACK IT Solution
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/register" class="hover:text-white transition-colors">
-                  Register your company
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/services" class="hover:text-white transition-colors">
-                  Turnkey Deployment Services
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/brands" class="hover:text-white transition-colors">
-                  Authorized Vendor Partners
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/contact" class="hover:text-white transition-colors">
-                  Contact Technical Sales
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/cart" class="text-blue-300 hover:text-white font-semibold transition-colors">
-                  Request for Quotation (RFQ)
-                </router-link>
-              </li>
-              <li>
-                <router-link to="/admin/login" class="text-slate-400 hover:text-white transition-colors">
-                  Administrative Staff Login
-                </router-link>
-              </li>
+              <li><router-link to="/about" class="hover:text-white transition-colors">About</router-link></li>
+              <li><router-link to="/register" class="hover:text-white transition-colors">Register company</router-link></li>
+              <li><router-link to="/brands" class="hover:text-white transition-colors">Partners</router-link></li>
+              <li><router-link to="/contact" class="hover:text-white transition-colors">Contact</router-link></li>
+              <li><router-link to="/cart" class="text-blue-300 hover:text-white font-semibold transition-colors">RFQ Cart</router-link></li>
+              <li><router-link to="/admin/login" class="text-slate-400 hover:text-white transition-colors">Staff login</router-link></li>
             </ul>
           </div>
 
-          <!-- Col 4: Regional Distribution Hubs -->
-          <div>
-            <h4 class="text-xs font-black uppercase tracking-wider text-white mb-4 border-b border-blue-900 pb-2">
-              Distribution Network
+          <div class="lg:col-span-3">
+            <h4 class="text-xs font-black uppercase tracking-wider text-white mb-4">
+              Visit us
             </h4>
-            <div class="space-y-3 text-xs text-slate-300">
-              <div>
-                <p class="font-bold text-white text-[11px]">Central Headquarters & Showroom</p>
-                <p class="text-slate-400 text-[11px]">{{ companyAddress }}</p>
-                <p class="text-[11px] text-blue-300">{{ companyEmail }} • {{ companyPhone }}</p>
-              </div>
-              <div>
-                <p class="text-slate-400 text-[11px]">Monday to Saturday, 8:30 AM – 6:00 PM EAT</p>
-              </div>
+            <div class="space-y-3 text-xs text-slate-300 rounded-xl border border-white/10 bg-white/5 p-4">
+              <p class="font-bold text-white text-[11px]">Headquarters & Showroom</p>
+              <p class="text-slate-300 text-[11px] leading-relaxed">{{ companyAddress }}</p>
+              <a :href="`mailto:${companyEmail}`" class="block text-[11px] text-blue-200 hover:text-white">{{ companyEmail }}</a>
+              <a :href="`tel:${companyPhone}`" class="block text-[11px] text-blue-200 hover:text-white">{{ companyPhone }}</a>
+              <p class="text-slate-400 text-[11px] pt-1 border-t border-white/10">Mon–Sat · 8:30 AM – 6:00 PM EAT</p>
             </div>
           </div>
         </div>
 
-        <!-- Bottom Legal & Copyright -->
-        <div class="pt-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {{ new Date().getFullYear() }} {{ companyName }}. All rights reserved. Registered Enterprise IT Supplier.</p>
+        <div class="pt-6 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400 gap-4">
+          <p>© {{ new Date().getFullYear() }} {{ companyName }}. All rights reserved.</p>
           <div class="flex items-center space-x-6 text-[11px]">
-            <router-link to="/privacy" class="hover:text-white transition-colors">Privacy Policy</router-link>
-            <router-link to="/terms" class="hover:text-white transition-colors">Terms & Quotation Conditions</router-link>
-            <router-link to="/contact" class="hover:text-white transition-colors">Branch Locations</router-link>
+            <router-link to="/privacy" class="hover:text-white transition-colors">Privacy</router-link>
+            <router-link to="/terms" class="hover:text-white transition-colors">Terms</router-link>
+            <router-link to="/contact" class="hover:text-white transition-colors">Locations</router-link>
           </div>
         </div>
       </div>
@@ -464,10 +405,10 @@ import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCartStore } from '@/stores/cartStore';
 import { useCompareStore } from '@/stores/compareStore';
-import { configService } from '@/services/configService';
 import { useSettingsStore } from '@/stores/settingsStore';
 import AppLogo from '@/components/common/AppLogo.vue';
 import CompareDrawer from '@/components/common/CompareDrawer.vue';
+import SupportChatWidget from '@/components/public/SupportChatWidget.vue';
 import {
   Share2,
   ShieldCheck,
@@ -507,6 +448,7 @@ const socialLinks = computed(() => {
     { key: 'twitter', label: 'X / Twitter', url: links.twitter },
     { key: 'youtube', label: 'YouTube', url: links.youtube },
     { key: 'facebook', label: 'Facebook', url: links.facebook },
+    { key: 'tiktok', label: 'TikTok', url: links.tiktok },
   ].filter((item) => typeof item.url === 'string' && item.url.trim().startsWith('http'));
 });
 
@@ -522,15 +464,9 @@ const handleHeaderSearch = () => {
 
 onMounted(async () => {
   try {
-    const res = await configService.getPublicSettings();
-    if (res && res.data) {
-      if (res.data.company) {
-        companyInfo.value = res.data.company;
-        settings.applyCompany(res.data.company);
-      }
-      if (res.data.system) settings.applySystem(res.data.system);
-      if (res.data.navigation) navigationSettings.value = res.data.navigation;
-    }
+    const data = await settings.loadPublic();
+    if (data?.company) companyInfo.value = data.company;
+    if (data?.raw?.navigation) navigationSettings.value = data.raw.navigation;
   } catch (err) {
     // Graceful fallback to default brand constants
   }

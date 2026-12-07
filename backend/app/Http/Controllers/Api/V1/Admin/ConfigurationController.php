@@ -246,6 +246,20 @@ class ConfigurationController extends Controller
 
     public function updatePageContent(Request $request, string $slug): JsonResponse
     {
+        $sections = $request->input('sections_data');
+        if (is_string($sections)) {
+            $decoded = json_decode($sections, true);
+            if (json_last_error() === JSON_ERROR_NONE) {
+                $request->merge(['sections_data' => $decoded]);
+            }
+        }
+
+        if ($request->has('is_published') && !is_bool($request->input('is_published'))) {
+            $request->merge([
+                'is_published' => filter_var($request->input('is_published'), FILTER_VALIDATE_BOOLEAN),
+            ]);
+        }
+
         $validated = $request->validate([
             'title' => ['required', 'string', 'max:200'],
             'subtitle' => ['nullable', 'string', 'max:300'],
@@ -254,7 +268,27 @@ class ConfigurationController extends Controller
             'meta_description' => ['nullable', 'string', 'max:300'],
             'sections_data' => ['nullable', 'array'],
             'is_published' => ['nullable', 'boolean'],
+            'remove_hero_image' => ['nullable', 'boolean'],
+            'hero_image' => ['nullable', 'file', 'max:4096', 'mimetypes:image/png,image/jpeg,image/webp,image/svg+xml'],
         ]);
+
+        $existing = $this->configService->getWebsiteContent($slug);
+        $heroUrl = $existing?->hero_image_url;
+
+        if ($request->boolean('remove_hero_image')) {
+            $this->deleteStoredContentImage($heroUrl);
+            $heroUrl = '';
+        }
+
+        if ($request->hasFile('hero_image')) {
+            $this->deleteStoredContentImage($heroUrl);
+            $file = $request->file('hero_image');
+            $extension = strtolower($file->getClientOriginalExtension() ?: 'png');
+            $path = $file->storeAs('cms', 'about-'.now()->format('YmdHis').'.'.$extension, 'public');
+            $heroUrl = '/storage/'.$path;
+        }
+
+        $validated['hero_image_url'] = $heroUrl;
 
         $page = $this->configService->updateWebsiteContent($slug, $validated, $request->user());
 
@@ -263,6 +297,16 @@ class ConfigurationController extends Controller
             'message' => "Page '{$page->title}' updated successfully.",
             'data' => $page,
         ]);
+    }
+
+    private function deleteStoredContentImage(?string $url): void
+    {
+        if (!is_string($url) || !str_starts_with($url, '/storage/cms/')) {
+            return;
+        }
+
+        $relative = ltrim(substr($url, strlen('/storage/')), '/');
+        Storage::disk('public')->delete($relative);
     }
 
     /**

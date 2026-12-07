@@ -17,6 +17,7 @@ const MOCK_SETTINGS = {
       twitter: 'https://twitter.com/irack_it',
       youtube: 'https://youtube.com/@irack-it',
       facebook: '',
+      tiktok: '',
     },
   },
   system: {
@@ -316,11 +317,18 @@ export const configService = {
    */
   async updatePageContent(slug, payload) {
     try {
+      if (payload instanceof FormData) {
+        const response = await apiClient.post(`/admin/content/${slug}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        return response.data;
+      }
       const response = await apiClient.put(`/admin/content/${slug}`, payload);
       return response.data;
     } catch (error) {
       console.warn(`API call failed for updating content page '${slug}':`, error.message);
-      return { status: 'success', message: `Page '${payload.title}' updated successfully.`, data: payload };
+      const fallback = payload instanceof FormData ? Object.fromEntries(payload.entries()) : payload;
+      return { status: 'success', message: `Page '${fallback.title || slug}' updated successfully.`, data: fallback };
     }
   },
 

@@ -1,6 +1,5 @@
 <template>
   <PublicLayout>
-    <!-- Header Banner -->
     <div class="bg-[#042562] text-white py-16 border-b border-navy-800">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center gap-2 text-xs font-semibold text-blue-300 uppercase tracking-wider mb-3">
@@ -15,27 +14,25 @@
       </div>
     </div>
 
-    <!-- Main Content -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-      <!-- Section 1: Corporate Mission & Architecture -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div class="space-y-6">
           <span class="text-xs font-bold tracking-widest text-[#E20913] uppercase">Engineering Excellence</span>
           <h2 class="text-2xl sm:text-3xl font-black text-[#042562] leading-tight">
-            Pioneering High-Density Server Racks & Enterprise Hardware Distribution
+            {{ contentData.title || 'Pioneering High-Density Server Racks & Enterprise Hardware Distribution' }}
           </h2>
           <div v-if="contentData.content" class="text-sm text-slate-600 leading-relaxed space-y-4 whitespace-pre-line">
             {{ contentData.content }}
           </div>
           <div v-else class="space-y-4 text-sm text-slate-600 leading-relaxed">
             <p>
-              Founded with a commitment to engineering precision, iRACK IT Solution bridges the gap between tier-1 hardware manufacturers and rapid enterprise deployment. We operate three specialized logistics hubs providing verified multi-store stock, atomic inventory tracking, and full architectural bill-of-materials (BOM) design.
+              Founded with a commitment to engineering precision, iRACK IT Solution bridges the gap between tier-1 hardware manufacturers and rapid enterprise deployment. We operate specialized logistics hubs providing verified multi-store stock, atomic inventory tracking, and full architectural bill-of-materials (BOM) design.
             </p>
             <p>
               Whether fitting out a greenfield Tier IV data center or upgrading enterprise core switching, our certified systems architects guarantee genuine OEM hardware, complete technical datasheets, and predictable SLAs.
             </p>
           </div>
-          <div class="pt-2 flex items-center gap-4">
+          <div class="pt-2 flex flex-wrap items-center gap-4">
             <router-link
               to="/catalog"
               class="inline-flex items-center gap-2 bg-[#042562] hover:bg-[#063485] text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-lg shadow transition-colors"
@@ -43,41 +40,47 @@
               <span>Explore Hardware Showroom</span>
               <ArrowRight class="w-4 h-4 text-blue-300" />
             </router-link>
-            <router-link
-              to="/contact"
-              class="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-lg transition-colors"
+            <a
+              href="#registration"
+              class="inline-flex items-center gap-2 bg-[#E20913] hover:bg-[#be0710] text-white text-xs font-bold uppercase tracking-wider px-6 py-3 rounded-lg transition-colors"
             >
-              <span>Contact Engineering</span>
-            </router-link>
+              Register your company
+            </a>
           </div>
         </div>
 
-        <!-- Metrics Dashboard Card -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-md grid grid-cols-2 gap-6">
-          <div class="p-4 rounded-xl bg-[#F4F6FA] border border-slate-200">
-            <div class="text-3xl font-black text-[#042562]">500+</div>
-            <div class="text-xs font-bold text-slate-800 mt-1">Enterprise Datacenters</div>
-            <div class="text-[11px] text-slate-500">Equipped with iRACK enclosures</div>
+        <div class="space-y-6">
+          <div
+            v-if="contentData.hero_image_url"
+            class="overflow-hidden rounded-2xl border border-slate-200 bg-[#F4F6FA] shadow-md aspect-[4/3]"
+          >
+            <img
+              :src="contentData.hero_image_url"
+              :alt="contentData.title || 'About iRACK'"
+              class="h-full w-full object-cover"
+              loading="lazy"
+            />
           </div>
-          <div class="p-4 rounded-xl bg-[#F4F6FA] border border-slate-200">
-            <div class="text-3xl font-black text-[#1865C0]">15,000+</div>
-            <div class="text-xs font-bold text-slate-800 mt-1">Server Cabinets Deployed</div>
-            <div class="text-[11px] text-slate-500">42U & 48U high-density configurations</div>
-          </div>
-          <div class="p-4 rounded-xl bg-[#F4F6FA] border border-slate-200">
-            <div class="text-3xl font-black text-[#E20913]">3 Hubs</div>
-            <div class="text-xs font-bold text-slate-800 mt-1">Fulfillment Centers</div>
-            <div class="text-[11px] text-slate-500">Central HQ, Downtown, Airport Terminal</div>
-          </div>
-          <div class="p-4 rounded-xl bg-[#F4F6FA] border border-slate-200">
-            <div class="text-3xl font-black text-[#16A34A]">99.999%</div>
-            <div class="text-xs font-bold text-slate-800 mt-1">Hardware Reliability</div>
-            <div class="text-[11px] text-slate-500">Strict factory pre-testing & burn-in</div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-md grid grid-cols-2 gap-4">
+            <div
+              v-for="(stat, idx) in aboutStats"
+              :key="`about-stat-${idx}`"
+              class="p-4 rounded-xl bg-[#F4F6FA] border border-slate-200"
+            >
+              <div
+                class="text-2xl sm:text-3xl font-black"
+                :class="statColors[idx % statColors.length]"
+              >
+                {{ stat.value }}
+              </div>
+              <div class="text-xs font-bold text-slate-800 mt-1">{{ stat.label }}</div>
+              <div v-if="stat.hint" class="text-[11px] text-slate-500">{{ stat.hint }}</div>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Section 2: Enterprise Certifications & Vendor Ecosystem -->
       <div class="bg-[#F8FAFC] rounded-2xl border border-slate-200 p-8 md:p-12 space-y-8">
         <div class="text-center max-w-xl mx-auto">
           <span class="text-xs font-bold tracking-widest text-[#1865C0] uppercase">Accreditations & Compliance</span>
@@ -92,7 +95,6 @@
             <h4 class="text-xs font-black text-[#042562]">ISO 9001:2015</h4>
             <p class="text-[11px] text-slate-500">Certified Quality Management System across supply chain and testing.</p>
           </div>
-
           <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
             <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
               <Award class="w-6 h-6" />
@@ -100,7 +102,6 @@
             <h4 class="text-xs font-black text-[#042562]">Tier III/IV Design</h4>
             <p class="text-[11px] text-slate-500">Compliant with EIA-310-E and TIA-942 datacenter infrastructure standards.</p>
           </div>
-
           <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
             <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
               <CheckCircle2 class="w-6 h-6" />
@@ -108,7 +109,6 @@
             <h4 class="text-xs font-black text-[#042562]">Cisco Premier Partner</h4>
             <p class="text-[11px] text-slate-500">Authorized enterprise routing, switching, and collaboration architects.</p>
           </div>
-
           <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
             <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
               <Building2 class="w-6 h-6" />
@@ -119,14 +119,18 @@
         </div>
       </div>
 
-      <section id="registration" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
+      <section id="registration" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start scroll-mt-28">
         <div class="space-y-4">
           <span class="text-xs font-bold tracking-widest text-[#E20913] uppercase">Customer registration</span>
           <h2 class="text-2xl font-black text-[#042562]">Register your company</h2>
           <p class="text-sm text-slate-600 leading-relaxed">
             Procurement teams can register once. Sales will use the details for quotations, delivery, and account follow-up. This does not create a staff login.
           </p>
-          <router-link to="/register" class="inline-flex text-xs font-bold text-[#1865C0]">Open the full registration page</router-link>
+          <ul class="text-xs text-slate-600 space-y-2">
+            <li class="flex gap-2"><CheckCircle2 class="w-4 h-4 text-[#1865C0] shrink-0" /> Faster quotation turnaround</li>
+            <li class="flex gap-2"><CheckCircle2 class="w-4 h-4 text-[#1865C0] shrink-0" /> Delivery and billing contacts on file</li>
+            <li class="flex gap-2"><CheckCircle2 class="w-4 h-4 text-[#1865C0] shrink-0" /> Visible to staff under Registered Companies</li>
+          </ul>
         </div>
         <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
           <CustomerRegistrationForm />
@@ -138,7 +142,7 @@
           <span class="text-xs font-bold tracking-widest text-[#1865C0] uppercase">Visit the office</span>
           <h2 class="text-2xl font-black text-[#042562]">Contact and location</h2>
           <p class="text-sm text-slate-600 leading-relaxed">
-            3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa.
+            3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa.
           </p>
           <p class="text-sm text-slate-700">
             <a href="tel:+251946428560" class="font-bold text-[#042562]">+251 94 642 8560</a>
@@ -155,7 +159,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { computed, ref, onMounted } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import OfficeMap from '@/components/public/OfficeMap.vue';
 import CustomerRegistrationForm from '@/components/public/CustomerRegistrationForm.vue';
@@ -169,6 +173,19 @@ import {
 } from 'lucide-vue-next';
 
 const contentData = ref({});
+const statColors = ['text-[#042562]', 'text-[#1865C0]', 'text-[#E20913]', 'text-[#16A34A]'];
+
+const defaultStats = [
+  { value: '500+', label: 'Enterprise Datacenters', hint: 'Equipped with iRACK enclosures' },
+  { value: '15,000+', label: 'Server Cabinets Deployed', hint: '42U & 48U high-density configurations' },
+  { value: '3 Hubs', label: 'Fulfillment Centers', hint: 'Central HQ, Downtown, Airport Terminal' },
+  { value: '99.999%', label: 'Hardware Reliability', hint: 'Strict factory pre-testing & burn-in' },
+];
+
+const aboutStats = computed(() => {
+  const stats = contentData.value?.sections_data?.stats;
+  return Array.isArray(stats) && stats.length ? stats : defaultStats;
+});
 
 onMounted(async () => {
   try {
