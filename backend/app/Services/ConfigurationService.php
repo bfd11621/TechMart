@@ -352,7 +352,7 @@ class ConfigurationService
                 'header_location' => 'Addis Ababa office · General Wingate St',
                 'company_address' => '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa',
                 'company_phone' => '+251 94 642 8560',
-                'company_email' => 'dagimw@iracktech.com',
+                'company_email' => 'sales@iracktech.com',
                 'company_website' => 'https://www.irack.com',
                 'social_links' => [
                     'linkedin' => 'https://linkedin.com/company/irack-solutions',
@@ -432,7 +432,7 @@ class ConfigurationService
                 'smtp_encryption' => 'tls',
                 'mail_from_name' => 'iRACK IT Solution Solutions Desk',
                 'mail_from_address' => 'notifications@irack.com',
-                'rfq_recipients' => ['dagimw@iracktech.com', 'admin@irack.com', 'sales@irack.com'],
+                'rfq_recipients' => ['sales@iracktech.com'],
             ],
             'notifications' => [
                 'notify_on_new_rfq' => true,

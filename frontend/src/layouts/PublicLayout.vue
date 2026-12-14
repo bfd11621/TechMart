@@ -436,7 +436,7 @@ const navigationSettings = ref({});
 
 const companyName = computed(() => companyInfo.value.company_name || companyInfo.value.name || 'iRACK IT Solution');
 const companyPhone = computed(() => companyInfo.value.company_phone || companyInfo.value.phone || '+251 94 642 8560');
-const companyEmail = computed(() => companyInfo.value.company_email || companyInfo.value.email || 'dagimw@iracktech.com');
+const companyEmail = computed(() => companyInfo.value.company_email || companyInfo.value.email || 'sales@iracktech.com');
 const companyAddress = computed(() => companyInfo.value.company_address || companyInfo.value.address || '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa');
 const companyDescription = computed(() => companyInfo.value.company_description || companyInfo.value.description || 'iRACK IT Solution is a premier distributor and turnkey integrator of high-density server racks, enterprise compute nodes, managed campus switching, SAN/NAS storage, and continuous online power protection.');
 const headerTagline = computed(() => companyInfo.value.header_tagline || 'Official Enterprise IT Hardware & Datacenter Solutions');

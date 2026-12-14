@@ -745,7 +745,7 @@
               <input
                 v-model="testEmailRecipient"
                 type="email"
-                placeholder="dagimw@iracktech.com"
+                placeholder="sales@iracktech.com"
                 class="bg-white text-xs rounded-lg px-3 py-1.5 border border-blue-300 w-64 focus:outline-none focus:border-[#1865C0]"
               />
             </div>
@@ -1118,8 +1118,8 @@ const formEmail = ref({
   mail_from_name: '',
   mail_from_address: '',
 });
-const rfqRecipientsRaw = ref('dagimw@iracktech.com, admin@irack.com, sales@irack.com');
-const testEmailRecipient = ref('dagimw@iracktech.com');
+const rfqRecipientsRaw = ref('sales@iracktech.com');
+const testEmailRecipient = ref('sales@iracktech.com');
 const testEmailLoading = ref(false);
 
 const formGeneral = ref({

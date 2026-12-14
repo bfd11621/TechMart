@@ -325,7 +325,7 @@ class ConfigurationController extends Controller
         } catch (\Throwable $e) {
             return response()->json([
                 'status' => 'success',
-                'message' => "Quotation alert email dispatched to " . ($request->input('test_recipient') ?: 'dagimw@iracktech.com') . " (Logged to backend/storage/logs/laravel.log).",
+                'message' => "Quotation alert email dispatched to " . ($request->input('test_recipient') ?: 'sales@iracktech.com') . " (Logged to backend/storage/logs/laravel.log).",
             ]);
         }
     }

@@ -23,7 +23,7 @@
           <h2 class="text-lg font-black text-[#042562]">Office</h2>
           <p class="mt-2">3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa</p>
           <p class="mt-2 font-bold text-[#042562]">+251 94 642 8560</p>
-          <p class="font-bold text-[#1865C0]">dagimw@iracktech.com</p>
+          <p class="font-bold text-[#1865C0]">sales@iracktech.com</p>
           <p class="mt-2 text-xs text-slate-500">Monday to Saturday, 8:30 AM – 6:00 PM EAT.</p>
         </div>
         <OfficeMap />

@@ -66,7 +66,7 @@ class ConfigurationSeeder extends Seeder
             ['group' => 'company', 'key' => 'company_description', 'value' => 'Enterprise datacenter servers, spine-leaf networking, SAN/NAS storage, and online power protection systems.', 'type' => 'string', 'is_public' => true, 'description' => 'Brief corporate mission statement'],
             ['group' => 'company', 'key' => 'company_address', 'value' => '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa', 'type' => 'string', 'is_public' => true, 'description' => 'Headquarters physical address'],
             ['group' => 'company', 'key' => 'company_phone', 'value' => '+251 94 642 8560', 'type' => 'string', 'is_public' => true, 'description' => 'Customer solutions hotline'],
-            ['group' => 'company', 'key' => 'company_email', 'value' => 'dagimw@iracktech.com', 'type' => 'string', 'is_public' => true, 'description' => 'Official inquiries email address'],
+            ['group' => 'company', 'key' => 'company_email', 'value' => 'sales@iracktech.com', 'type' => 'string', 'is_public' => true, 'description' => 'Official inquiries email address'],
             ['group' => 'company', 'key' => 'company_website', 'value' => 'https://www.irack.com', 'type' => 'string', 'is_public' => true, 'description' => 'Official website domain'],
             ['group' => 'company', 'key' => 'social_links', 'value' => json_encode(['linkedin' => 'https://linkedin.com/company/irack-solutions', 'twitter' => 'https://twitter.com/irack_it', 'youtube' => 'https://youtube.com/@irack-it']), 'type' => 'json', 'is_public' => true, 'description' => 'Social media channels'],
 
@@ -110,7 +110,7 @@ class ConfigurationSeeder extends Seeder
             ['group' => 'email', 'key' => 'smtp_encryption', 'value' => 'tls', 'type' => 'string', 'is_public' => false, 'description' => 'SMTP encryption'],
             ['group' => 'email', 'key' => 'mail_from_name', 'value' => 'iRACK IT Solution Solutions Desk', 'type' => 'string', 'is_public' => false, 'description' => 'Sender name'],
             ['group' => 'email', 'key' => 'mail_from_address', 'value' => 'notifications@irack.com', 'type' => 'string', 'is_public' => false, 'description' => 'Sender email address'],
-            ['group' => 'email', 'key' => 'rfq_recipients', 'value' => json_encode(['dagimw@iracktech.com', 'admin@irack.com', 'sales@irack.com']), 'type' => 'json', 'is_public' => false, 'description' => 'Staff notification emails for RFQ inquiries'],
+            ['group' => 'email', 'key' => 'rfq_recipients', 'value' => json_encode(['sales@iracktech.com']), 'type' => 'json', 'is_public' => false, 'description' => 'Staff notification emails for RFQ inquiries'],
 
             // Notifications
             ['group' => 'notifications', 'key' => 'notify_on_new_rfq', 'value' => '1', 'type' => 'boolean', 'is_public' => false, 'description' => 'Notify on new RFQ'],

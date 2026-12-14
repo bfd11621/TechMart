@@ -47,7 +47,7 @@
               </div>
               <div class="flex items-center gap-2">
                 <Mail class="w-3.5 h-3.5 text-[#1865C0] flex-shrink-0" />
-                <a href="mailto:dagimw@iracktech.com">dagimw@iracktech.com</a>
+                <a href="mailto:sales@iracktech.com">sales@iracktech.com</a>
               </div>
               <div class="flex items-center gap-2">
                 <Clock class="w-3.5 h-3.5 text-slate-400 flex-shrink-0" />
@@ -201,7 +201,7 @@
             </div>
             <div class="flex items-center justify-between text-xs">
               <span class="text-slate-300">Sales desk:</span>
-              <a href="mailto:dagimw@iracktech.com" class="font-mono font-bold text-white">dagimw@iracktech.com</a>
+              <a href="mailto:sales@iracktech.com" class="font-mono font-bold text-white">sales@iracktech.com</a>
             </div>
           </div>
 

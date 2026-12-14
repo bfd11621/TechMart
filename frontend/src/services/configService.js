@@ -10,7 +10,7 @@ const MOCK_SETTINGS = {
     header_location: 'Addis Ababa office · General Wingate St',
     company_address: '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa',
     company_phone: '+251 94 642 8560',
-    company_email: 'dagimw@iracktech.com',
+    company_email: 'sales@iracktech.com',
     company_website: 'https://www.irack.com',
     social_links: {
       linkedin: 'https://linkedin.com/company/irack-solutions',

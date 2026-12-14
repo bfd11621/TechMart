@@ -76,7 +76,7 @@ import { Link, usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import OfficeMap from '@/Components/OfficeMap.vue';
 
-const company = computed(() => usePage().props.company || { name: 'iRACK IT Solution', phone: '+251 94 642 8560', email: 'dagimw@iracktech.com' });
+const company = computed(() => usePage().props.company || { name: 'iRACK IT Solution', phone: '+251 94 642 8560', email: 'sales@iracktech.com' });
 const sendingRegistration = ref(false);
 const registrationReference = ref('');
 const registrationError = ref('');

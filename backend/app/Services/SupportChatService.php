@@ -51,7 +51,7 @@ class SupportChatService
         $companyName = SystemSetting::get('company_name', 'iRACK IT Solution') ?: 'iRACK IT Solution';
         $address = SystemSetting::get('company_address', '3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa');
         $phone = SystemSetting::get('company_phone', '+251 94 642 8560');
-        $email = SystemSetting::get('company_email', 'dagimw@iracktech.com');
+        $email = SystemSetting::get('company_email', 'sales@iracktech.com');
         $description = SystemSetting::get('company_description', '');
         $about = WebsiteContent::where('slug', 'about-us')->where('is_published', true)->first();
 

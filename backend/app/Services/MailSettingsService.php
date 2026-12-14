@@ -26,11 +26,24 @@ class MailSettingsService
             'mail.mailers.smtp.password' => is_string($password) && $password !== '' ? $password : null,
         ], static fn ($value) => $value !== null);
 
+        // Laravel/Symfony use scheme (smtp vs smtps), not legacy encryption alone.
+        // Stale MAIL_SCHEME=smtps from .env must be overridden or Outlook:587 uses ssl:// and fails.
+        $resolvedPort = $port > 0 ? $port : (int) config('mail.mailers.smtp.port', 0);
         if ($encryption === 'none' || $encryption === 'null') {
             $mailerConfig['mail.mailers.smtp.encryption'] = null;
-            $mailerConfig['mail.mailers.smtp.scheme'] = null;
-        } elseif (in_array($encryption, ['tls', 'ssl', 'smtps'], true)) {
-            $mailerConfig['mail.mailers.smtp.encryption'] = $encryption === 'smtps' ? 'ssl' : $encryption;
+            $mailerConfig['mail.mailers.smtp.scheme'] = 'smtp';
+        } elseif (in_array($encryption, ['ssl', 'smtps'], true) || $resolvedPort === 465) {
+            $mailerConfig['mail.mailers.smtp.encryption'] = 'ssl';
+            $mailerConfig['mail.mailers.smtp.scheme'] = 'smtps';
+        } elseif (in_array($encryption, ['tls', 'starttls'], true) || $resolvedPort === 587) {
+            $mailerConfig['mail.mailers.smtp.encryption'] = 'tls';
+            $mailerConfig['mail.mailers.smtp.scheme'] = 'smtp';
+        } elseif ($encryption !== '') {
+            $mailerConfig['mail.mailers.smtp.encryption'] = $encryption;
+            $mailerConfig['mail.mailers.smtp.scheme'] = 'smtp';
+        } else {
+            // Keep host/port from DB but clear a leftover smtps scheme when encryption is unset.
+            $mailerConfig['mail.mailers.smtp.scheme'] = $resolvedPort === 465 ? 'smtps' : 'smtp';
         }
 
         if ($host !== '') {

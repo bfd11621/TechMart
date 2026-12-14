@@ -371,8 +371,8 @@ class QuotationService
                 'headquarters' => SystemSetting::get('company_address', '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa')
                     ?: '3rd Floor, Wastna Commercial Building, General Wingate St, Addis Ababa',
                 'phone' => SystemSetting::get('company_phone', '+251 94 642 8560') ?: '+251 94 642 8560',
-                'email' => SystemSetting::get('company_email', SystemSetting::get('mail_from_address', 'dagimw@iracktech.com'))
-                    ?: 'dagimw@iracktech.com',
+                'email' => SystemSetting::get('company_email', SystemSetting::get('mail_from_address', 'sales@iracktech.com'))
+                    ?: 'sales@iracktech.com',
                 'vat_number' => SystemSetting::get('pdf_vat_number', '') ?: '',
                 'logo_path' => SystemSetting::logoAbsolutePath(),
             ],
