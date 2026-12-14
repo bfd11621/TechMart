@@ -5,10 +5,11 @@
     class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-card-hover transition-all duration-200 group relative"
   >
     <!-- Card Header / Media -->
-    <div class="relative bg-[#F8FAFC] p-6 flex items-center justify-center min-h-[220px] border-b border-slate-100 overflow-hidden">
+    <div class="relative bg-gradient-to-b from-[#E8EEF8] via-[#F4F6FA] to-[#F4F6FA] px-4 pt-10 pb-5 flex items-center justify-center h-[220px] border-b border-slate-100 overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(24,101,192,0.10),transparent_70%)]"></div>
+
       <!-- Badges: Featured & Compact Expanding Availability Pill -->
       <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-10 pointer-events-auto">
-        <!-- Featured Badge (Minimal, compact inline-flex) -->
         <span
           v-if="product.is_featured"
           class="inline-flex items-center w-auto self-start bg-[#E20913] text-white text-[10px] font-black uppercase px-2 py-0.5 rounded shadow-xs tracking-wider"
@@ -16,7 +17,6 @@
           Featured
         </span>
 
-        <!-- Availability Badge: Compact Status Dot that smoothly expands on card hover -->
         <div
           :class="[
             'inline-flex items-center rounded-full shadow-xs border transition-all duration-300 ease-in-out overflow-hidden',
@@ -65,12 +65,12 @@
       <!-- Product Image -->
       <router-link
         :to="'/product/' + (product.slug || product.id)"
-        class="w-full h-full flex items-center justify-center"
+        class="relative z-[1] w-full h-full flex items-center justify-center"
       >
         <img
           :src="imageUrl"
           :alt="product.name"
-          class="max-h-40 max-w-full object-contain group-hover:scale-105 transition-transform duration-300"
+          class="max-h-[150px] w-auto max-w-[90%] object-contain drop-shadow-[0_10px_20px_rgba(4,37,98,0.16)] group-hover:scale-105 transition-transform duration-300"
           loading="lazy"
         />
       </router-link>

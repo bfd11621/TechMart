@@ -1,41 +1,41 @@
 <template>
-  <div class="relative">
-    <div class="mb-3 flex items-center justify-end gap-2">
-      <button
-        type="button"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-[#042562] shadow-sm transition hover:border-[#1865C0] hover:text-[#1865C0] disabled:cursor-not-allowed disabled:opacity-40"
-        :disabled="!canPrev"
-        aria-label="Previous products"
-        @click="scrollBy(-1)"
-      >
-        <ChevronLeft class="h-4 w-4" />
-      </button>
-      <button
-        type="button"
-        class="inline-flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-[#042562] shadow-sm transition hover:border-[#1865C0] hover:text-[#1865C0] disabled:cursor-not-allowed disabled:opacity-40"
-        :disabled="!canNext"
-        aria-label="Next products"
-        @click="scrollBy(1)"
-      >
-        <ChevronRight class="h-4 w-4" />
-      </button>
-    </div>
+  <div class="relative group/carousel">
+    <button
+      type="button"
+      class="absolute left-0 top-1/2 z-20 -translate-y-1/2 -translate-x-1 sm:-translate-x-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#042562] shadow-lg transition hover:border-[#1865C0] hover:text-[#1865C0] disabled:opacity-0 disabled:pointer-events-none"
+      :disabled="!canPrev"
+      aria-label="Previous products"
+      @click="scrollBy(-1)"
+    >
+      <ChevronLeft class="h-5 w-5" />
+    </button>
+    <button
+      type="button"
+      class="absolute right-0 top-1/2 z-20 -translate-y-1/2 translate-x-1 sm:translate-x-3 inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white text-[#042562] shadow-lg transition hover:border-[#1865C0] hover:text-[#1865C0] disabled:opacity-0 disabled:pointer-events-none"
+      :disabled="!canNext"
+      aria-label="Next products"
+      @click="scrollBy(1)"
+    >
+      <ChevronRight class="h-5 w-5" />
+    </button>
 
     <div
       ref="scroller"
-      class="flex gap-5 overflow-x-auto scroll-smooth pb-2 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      class="flex gap-4 overflow-x-auto scroll-smooth px-1 pb-3 snap-x snap-mandatory [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       @scroll="onScroll"
     >
       <div
         v-for="product in products"
         :key="product.id"
-        class="w-[85%] min-w-[85%] snap-start sm:w-[48%] sm:min-w-[48%] lg:w-[31%] lg:min-w-[31%] xl:w-[23.5%] xl:min-w-[23.5%] shrink-0"
+        class="w-[78%] min-w-[78%] snap-start sm:w-[46%] sm:min-w-[46%] md:w-[31.5%] md:min-w-[31.5%] xl:w-[23.8%] xl:min-w-[23.8%] shrink-0"
       >
-        <ProductCard
-          :product="product"
-          view-mode="grid"
-          @quick-view="$emit('quick-view', $event)"
-        />
+        <div class="h-full [&_.corporate-card]:h-full [&_.corporate-card]:min-h-[420px]">
+          <ProductCard
+            :product="product"
+            view-mode="grid"
+            @quick-view="$emit('quick-view', $event)"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -75,7 +75,7 @@ const scrollBy = async (direction) => {
   const el = scroller.value;
   if (!el) return;
   const card = el.querySelector(':scope > div');
-  const amount = card ? card.getBoundingClientRect().width + 20 : el.clientWidth * 0.8;
+  const amount = card ? card.getBoundingClientRect().width + 16 : el.clientWidth * 0.8;
   el.scrollBy({ left: direction * amount, behavior: 'smooth' });
   await nextTick();
   updateButtons();

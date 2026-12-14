@@ -27,19 +27,19 @@
             <!-- Action Buttons -->
             <div class="flex flex-wrap items-center gap-4 pt-2">
               <router-link
-                :to="activeBanner?.cta_primary_link || '/catalog'"
+                :to="activeBanner?.cta_button_link || activeBanner?.cta_primary_link || '/catalog'"
                 class="inline-flex items-center gap-2 bg-[#E20913] hover:bg-[#be0710] text-white px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-wider shadow-lg transition-all transform hover:-translate-y-0.5"
               >
-                <span>{{ activeBanner?.cta_primary_text || 'Browse IT Showroom' }}</span>
+                <span>{{ activeBanner?.cta_button_text || activeBanner?.cta_primary_text || 'Browse IT Showroom' }}</span>
                 <ArrowRight class="w-4 h-4" />
               </router-link>
 
               <router-link
-                :to="activeBanner?.cta_secondary_link || '/cart'"
+                :to="activeBanner?.secondary_button_link || activeBanner?.cta_secondary_link || '/cart'"
                 class="inline-flex items-center gap-2 bg-white/10 hover:bg-white/20 text-white border border-white/30 px-6 py-3 rounded-lg font-bold text-xs uppercase tracking-wider transition-all"
               >
                 <FileSpreadsheet class="w-4 h-4 text-blue-300" />
-                <span>{{ activeBanner?.cta_secondary_text || 'Submit Quotation Basket' }}</span>
+                <span>{{ activeBanner?.secondary_button_text || activeBanner?.cta_secondary_text || 'Submit Quotation Basket' }}</span>
               </router-link>
             </div>
 
@@ -62,23 +62,24 @@
           <div class="lg:col-span-5">
             <div
               v-if="activeBanner?.image_url"
-              class="relative aspect-[4/3] min-h-[20rem] rounded-2xl overflow-hidden shadow-2xl border border-white/20 bg-[#021840] group"
+              class="relative aspect-[16/10] min-h-[18rem] sm:min-h-[20rem] rounded-2xl overflow-hidden shadow-2xl border border-white/15 bg-[#042562] ring-1 ring-white/10 group"
             >
               <img
                 :src="activeBanner.image_url"
                 :alt="activeBanner.title"
                 decoding="async"
                 fetchpriority="high"
-                class="absolute inset-0 h-full w-full object-contain object-center p-3 sm:p-4 transform group-hover:scale-[1.03] transition-transform duration-500"
+                class="absolute inset-0 h-full w-full object-cover object-center transform group-hover:scale-[1.04] transition-transform duration-700 ease-out"
               />
-              <div class="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#042562]/70 via-[#042562]/20 to-transparent px-5 pb-5 pt-16 flex items-end">
-                <span class="text-xs font-bold text-white bg-[#042562]/85 backdrop-blur-sm px-3 py-1 rounded">
+              <div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#042562]/55 via-transparent to-[#042562]/10"></div>
+              <div class="pointer-events-none absolute inset-x-0 bottom-0 px-4 pb-4 pt-12 flex items-end">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-white bg-[#042562]/80 backdrop-blur-sm border border-white/15 px-3 py-1 rounded-md shadow">
                   {{ activeBanner.badge_text || 'Featured Technology' }}
                 </span>
               </div>
             </div>
 
-            <div v-else-if="!statsReady" class="bg-white/10 rounded-2xl border border-white/20 aspect-[4/3] min-h-[20rem] animate-pulse"></div>
+            <div v-else-if="!statsReady" class="bg-white/10 rounded-2xl border border-white/15 aspect-[16/10] min-h-[18rem] animate-pulse"></div>
 
             <div v-else class="bg-white rounded-2xl p-6 text-[#172033] shadow-2xl border border-blue-200/50 space-y-4">
               <div class="flex items-center justify-between pb-3 border-b border-slate-100">
