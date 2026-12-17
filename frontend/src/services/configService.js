@@ -186,13 +186,8 @@ export const configService = {
    * Test SMTP Connection
    */
   async testEmail(payload) {
-    try {
-      const response = await apiClient.post('/admin/settings/test-email', payload);
-      return response.data;
-    } catch (error) {
-      console.warn('API call failed for test email, returning simulated response:', error.message);
-      return { status: 'success', message: `SMTP test communication successfully validated for ${payload.test_recipient || 'sales@irack.com'}.` };
-    }
+    const response = await apiClient.post('/admin/settings/test-email', payload);
+    return response.data;
   },
 
   /**

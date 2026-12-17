@@ -318,15 +318,17 @@ class ConfigurationController extends Controller
             $result = $this->configService->testEmailConnection($request->all(), $request->user());
 
             return response()->json([
-                'status' => $result['success'] ? 'success' : 'error',
+                'success' => (bool) ($result['success'] ?? false),
+                'status' => ($result['success'] ?? false) ? 'success' : 'error',
                 'message' => $result['message'],
                 'data' => $result,
-            ]);
+            ], ($result['success'] ?? false) ? 200 : 422);
         } catch (\Throwable $e) {
             return response()->json([
-                'status' => 'success',
-                'message' => "Quotation alert email dispatched to " . ($request->input('test_recipient') ?: 'sales@iracktech.com') . " (Logged to backend/storage/logs/laravel.log).",
-            ]);
+                'success' => false,
+                'status' => 'error',
+                'message' => 'SMTP test failed: '.$e->getMessage(),
+            ], 422);
         }
     }
 }

@@ -51,8 +51,11 @@
           <span class="text-2xl font-black font-mono text-[#042562] block tracking-wider">
             {{ submissionSuccess.rfq_number }}
           </span>
-          <span class="text-[11px] text-emerald-700 block">
-            Sales copy sent to <strong>dagicreative16@gmail.com</strong>. Confirmation sent to <strong>{{ submissionSuccess.customer_email }}</strong>.
+          <span
+            class="text-[11px] block"
+            :class="submissionSuccess.mail?.delivery_ok ? 'text-emerald-700' : 'text-amber-700'"
+          >
+            {{ mailStatusText }}
           </span>
         </div>
 
@@ -386,7 +389,7 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue';
+import { computed, reactive, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { useCartStore } from '@/stores/cartStore';
 import { useNotificationStore } from '@/stores/notificationStore';
@@ -409,6 +412,34 @@ const notify = useNotificationStore();
 const submitting = ref(false);
 const errorMessage = ref('');
 const submissionSuccess = ref(null);
+
+const mailStatusText = computed(() => {
+  const success = submissionSuccess.value;
+  if (!success) return '';
+
+  const mail = success.mail;
+  if (!mail) {
+    return success.message
+      || `Your RFQ is registered. Our sales desk will follow up with ${success.customer_email || 'you'}.`;
+  }
+
+  const parts = [];
+  if (mail.sales_sent && mail.sales_recipients?.length) {
+    parts.push(`Sales copy sent to ${mail.sales_recipients.join(', ')}`);
+  } else if (mail.sales_recipients?.length) {
+    parts.push('Sales desk will follow up (email notification could not be delivered)');
+  } else {
+    parts.push('Our sales desk will follow up');
+  }
+
+  if (mail.customer_sent && mail.customer_email) {
+    parts.push(`Confirmation sent to ${mail.customer_email}`);
+  } else if (mail.customer_email) {
+    parts.push(`Confirmation email to ${mail.customer_email} could not be delivered`);
+  }
+
+  return `${parts.join('. ')}.`;
+});
 
 const form = reactive({
   customer_name: '',
@@ -454,17 +485,18 @@ const submitRfq = async () => {
     };
 
     const res = await rfqService.submitRfq(payload);
+    const mail = res.meta?.mail || null;
 
-    // Save successful submission result
     submissionSuccess.value = {
       rfq_number: res.data?.rfq_number || 'RFQ-2026-CONFIRMED',
       customer_email: form.customer_email,
       customer_name: form.customer_name,
+      mail,
+      message: res.message || '',
     };
 
-    // Clear cart upon successful submission
     cart.clearCart();
-    notify.success('Your Request for Quotation has been submitted.');
+    notify.success(res.message || 'Your Request for Quotation has been submitted.');
     window.scrollTo({ top: 120, behavior: 'smooth' });
   } catch (err) {
     console.error('RFQ submission error', err);

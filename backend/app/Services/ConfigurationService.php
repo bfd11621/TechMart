@@ -49,6 +49,15 @@ class ConfigurationService
                 $setting->is_public = $meta['is_public'];
                 $setting->description = $meta['description'];
 
+                // Skip omitted / masked encrypted secrets so Save does not wipe SMTP password.
+                if ($meta['type'] === 'encrypted' && (
+                    $val === null
+                    || $val === ''
+                    || (is_string($val) && preg_match('/^•+$/u', $val))
+                )) {
+                    continue;
+                }
+
                 $setting->setParsedValue($val);
                 $setting->save();
                 $updatedKeys[] = $key;

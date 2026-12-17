@@ -69,8 +69,8 @@ class SystemSetting extends Model
 
         switch ($this->type) {
             case 'encrypted':
-                // If masked value passed back, keep existing value
-                if ($val === '••••••••••••' || $val === '••••••••') {
+                // Keep existing secret when UI sends empty or masked placeholder.
+                if ($val === '' || $val === '••••••••••••' || $val === '••••••••' || (is_string($val) && preg_match('/^•+$/u', $val))) {
                     return;
                 }
                 $this->value = Crypt::encryptString($val);

@@ -77,37 +77,64 @@ class RfqSubmissionController extends Controller
             // 5. Load relationships for response and email rendering
             $rfq->load(['items.product', 'preferredStore', 'statusHistories']);
 
-            // 6. Email notifications using configured SMTP + recipients
-            $salesInbox = [];
-            try {
-                MailSettingsService::applyFromDatabase();
-                $salesInbox = MailSettingsService::notificationRecipients();
-                if (!empty($salesInbox)) {
-                    Mail::to($salesInbox)->send(new AdminRfqNotificationMail($rfq));
-                    Log::info("Dispatched Admin RFQ notification email for {$rfq->rfq_number} to ".implode(', ', $salesInbox));
-                }
+            // 6. Email notifications using configured SMTP + recipients (report real delivery)
+            MailSettingsService::applyFromDatabase();
+            $salesInbox = MailSettingsService::notificationRecipients();
 
-                if (!empty($rfq->customer_email)) {
-                    Mail::to($rfq->customer_email)->send(new CustomerRfqConfirmationMail($rfq));
-                    Log::info("Dispatched Customer RFQ confirmation email for {$rfq->rfq_number} to {$rfq->customer_email}");
+            $mailStatus = [
+                'sales_sent' => false,
+                'sales_recipients' => $salesInbox,
+                'customer_sent' => false,
+                'customer_email' => $rfq->customer_email,
+                'delivery_ok' => false,
+            ];
+
+            if (!empty($salesInbox)) {
+                try {
+                    Mail::to($salesInbox)->send(new AdminRfqNotificationMail($rfq));
+                    $mailStatus['sales_sent'] = true;
+                    Log::info("Dispatched Admin RFQ notification email for {$rfq->rfq_number} to ".implode(', ', $salesInbox));
+                } catch (Throwable $mailEx) {
+                    Log::warning('RFQ sales notification email failed: '.$mailEx->getMessage(), [
+                        'rfq_number' => $rfq->rfq_number,
+                    ]);
                 }
-            } catch (Throwable $mailEx) {
-                Log::warning('RFQ notification email delivery notice: ' . $mailEx->getMessage(), [
-                    'rfq_number' => $rfq->rfq_number,
-                ]);
             }
 
-            $adminNote = !empty($salesInbox)
-                ? 'Our sales desk was notified'
-                : 'Our sales desk will follow up';
-            $customerNote = !empty($rfq->customer_email)
-                ? " and a confirmation was sent to {$rfq->customer_email}"
-                : '';
+            if (!empty($rfq->customer_email)) {
+                try {
+                    Mail::to($rfq->customer_email)->send(new CustomerRfqConfirmationMail($rfq));
+                    $mailStatus['customer_sent'] = true;
+                    Log::info("Dispatched Customer RFQ confirmation email for {$rfq->rfq_number} to {$rfq->customer_email}");
+                } catch (Throwable $mailEx) {
+                    Log::warning('RFQ customer confirmation email failed: '.$mailEx->getMessage(), [
+                        'rfq_number' => $rfq->rfq_number,
+                    ]);
+                }
+            }
+
+            $mailStatus['delivery_ok'] = $mailStatus['sales_sent'] || $mailStatus['customer_sent'];
+
+            $statusParts = [];
+            if ($mailStatus['sales_sent']) {
+                $statusParts[] = 'Sales copy sent to '.implode(', ', $salesInbox);
+            } elseif (!empty($salesInbox)) {
+                $statusParts[] = 'Sales desk will follow up (email notification could not be delivered)';
+            } else {
+                $statusParts[] = 'Our sales desk will follow up';
+            }
+
+            if ($mailStatus['customer_sent']) {
+                $statusParts[] = 'Confirmation sent to '.$rfq->customer_email;
+            } elseif (!empty($rfq->customer_email)) {
+                $statusParts[] = 'Confirmation email to '.$rfq->customer_email.' could not be delivered';
+            }
 
             return $this->successResponse(
                 new RfqRequestResource($rfq),
-                "Your Request for Quotation has been received with reference {$rfq->rfq_number}. {$adminNote}{$customerNote}.",
-                201
+                'Your Request for Quotation has been received with reference '.$rfq->rfq_number.'. '.implode('. ', $statusParts).'.',
+                201,
+                ['mail' => $mailStatus]
             );
         } catch (Throwable $e) {
             Log::error('Failed to process RFQ submission: ' . $e->getMessage(), [

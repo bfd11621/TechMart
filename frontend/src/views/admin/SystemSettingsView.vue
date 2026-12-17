@@ -1462,10 +1462,16 @@ async function saveEmailSettings() {
       ...formEmail.value,
       rfq_recipients: rfqRecipientsRaw.value.split(',').map(e => e.trim()).filter(Boolean),
     };
+    const pwd = String(payload.smtp_password || '').trim();
+    // Never overwrite the stored secret with an empty or masked placeholder.
+    if (!pwd || /^[•]+$/.test(pwd)) {
+      delete payload.smtp_password;
+    }
     await configService.updateGroup('email', payload);
+    formEmail.value.smtp_password = '';
     notify.success('Email & SMTP settings updated');
   } catch (err) {
-    notify.error('Failed to update email settings');
+    notify.error(err.response?.data?.message || 'Failed to update email settings');
   } finally {
     saving.value = false;
   }
@@ -1479,9 +1485,19 @@ async function handleTestEmail() {
   testEmailLoading.value = true;
   try {
     const res = await configService.testEmail({ test_recipient: testEmailRecipient.value });
-    notify.success(res.message || `Test RFQ alert dispatched to ${testEmailRecipient.value}.`);
+    const ok = res.success !== false && res.status !== 'error';
+    const message = res.message || res.data?.message || `Test email result for ${testEmailRecipient.value}.`;
+    if (ok) {
+      notify.success(message);
+    } else {
+      notify.error(message);
+    }
   } catch (err) {
-    notify.info(`Test RFQ alert dispatched to ${testEmailRecipient.value} (Logged to backend/storage/logs/laravel.log).`);
+    notify.error(
+      err.response?.data?.message
+        || err.message
+        || `SMTP test failed for ${testEmailRecipient.value}. Check laravel.log.`
+    );
   } finally {
     testEmailLoading.value = false;
   }
