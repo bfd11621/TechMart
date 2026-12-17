@@ -5,8 +5,8 @@
     class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-card-hover transition-all duration-200 group relative"
   >
     <!-- Card Header / Media -->
-    <div class="relative bg-gradient-to-b from-[#E8EEF8] via-[#F4F6FA] to-[#F4F6FA] px-4 pt-10 pb-5 flex items-center justify-center h-[220px] border-b border-slate-100 overflow-hidden">
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(24,101,192,0.10),transparent_70%)]"></div>
+    <div class="relative bg-[#F4F6FA] px-4 pt-10 pb-5 flex items-center justify-center h-[210px] border-b border-slate-100 overflow-hidden">
+      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(24,101,192,0.08),transparent_68%)]"></div>
 
       <!-- Badges: Featured & Compact Expanding Availability Pill -->
       <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-10 pointer-events-auto">
@@ -70,7 +70,7 @@
         <img
           :src="imageUrl"
           :alt="product.name"
-          class="max-h-[150px] w-auto max-w-[90%] object-contain drop-shadow-[0_10px_20px_rgba(4,37,98,0.16)] group-hover:scale-105 transition-transform duration-300"
+          class="max-h-[158px] w-auto max-w-[92%] object-contain drop-shadow-[0_12px_22px_rgba(4,37,98,0.14)] group-hover:scale-[1.04] transition-transform duration-500 ease-out"
           loading="lazy"
         />
       </router-link>
