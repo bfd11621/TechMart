@@ -124,52 +124,105 @@
       </form>
     </section>
 
-    <!-- 3. Categories -->
+    <!-- 3. Categories — editorial feature + list -->
     <section
       v-if="merchandisingSettings.show_categories_grid !== false"
-      class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8"
+      class="relative overflow-hidden border-y border-slate-200/70 bg-gradient-to-b from-[#F4F6FA] via-white to-white py-16 lg:py-20"
     >
-      <div class="mb-8 flex flex-col justify-between gap-3 md:flex-row md:items-end">
-        <div>
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1865C0]">Categories</p>
-          <h2 class="mt-1 text-2xl font-black text-[#042562] sm:text-3xl">Shop by hardware family</h2>
-        </div>
-        <router-link to="/categories" class="inline-flex items-center gap-1 text-xs font-bold text-[#1865C0] hover:text-[#042562]">
-          All categories <ArrowRight class="h-3.5 w-3.5" />
-        </router-link>
-      </div>
-
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <button
-          v-for="cat in categories.slice(0, 6)"
-          :key="cat.id"
-          type="button"
-          class="group relative min-h-[220px] overflow-hidden rounded-2xl text-left outline-none ring-[#1865C0] transition hover:-translate-y-0.5 focus-visible:ring-2"
-          @click="navigateToCategory(cat.slug)"
-        >
-          <img
-            v-if="cat.image_url"
-            :src="cat.image_url"
-            :alt="cat.name"
-            loading="lazy"
-            class="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105"
-          />
-          <div
-            v-else
-            class="absolute inset-0 bg-gradient-to-br from-[#042562] to-[#1865C0]"
-          ></div>
-          <div class="absolute inset-0 bg-gradient-to-t from-[#042562]/90 via-[#042562]/45 to-transparent"></div>
-          <div class="relative flex h-full flex-col justify-end p-5 text-white">
-            <div class="mb-3 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white/15 backdrop-blur">
-              <component :is="getCategoryIcon(cat.slug)" class="h-5 w-5" />
-            </div>
-            <h3 class="text-lg font-bold">{{ cat.name }}</h3>
-            <p class="mt-1 line-clamp-2 text-xs text-blue-100/90">{{ cat.description }}</p>
-            <span class="mt-3 text-[11px] font-bold uppercase tracking-wider text-white/80">
-              {{ cat.products_count || '—' }} models
-            </span>
+      <div class="pointer-events-none absolute -right-24 top-10 h-72 w-72 rounded-full bg-[#1865C0]/5 blur-3xl"></div>
+      <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mb-10 flex flex-col justify-between gap-3 md:flex-row md:items-end">
+          <div>
+            <p class="text-xs font-bold uppercase tracking-[0.22em] text-[#1865C0]">Categories</p>
+            <h2 class="mt-1 text-2xl font-black tracking-tight text-[#042562] sm:text-3xl">
+              Shop by hardware family
+            </h2>
+            <p class="mt-2 max-w-lg text-sm text-slate-500">
+              Browse certified product lines by infrastructure role.
+            </p>
           </div>
-        </button>
+          <router-link
+            to="/categories"
+            class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#042562] transition hover:text-[#1865C0]"
+          >
+            All categories <ArrowRight class="h-3.5 w-3.5" />
+          </router-link>
+        </div>
+
+        <div
+          v-if="featuredCategory"
+          class="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10"
+        >
+          <!-- Featured category -->
+          <button
+            type="button"
+            class="group relative min-h-[320px] overflow-hidden rounded-[1.75rem] text-left outline-none focus-visible:ring-2 focus-visible:ring-[#1865C0] lg:col-span-7 lg:min-h-[420px]"
+            @click="navigateToCategory(featuredCategory.slug)"
+          >
+            <img
+              :src="resolveCategoryImage(featuredCategory)"
+              :alt="featuredCategory.name"
+              loading="lazy"
+              class="absolute inset-0 h-full w-full object-cover transition duration-[1.1s] ease-out group-hover:scale-105"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#042562]/90 via-[#042562]/35 to-[#042562]/10"></div>
+            <div class="absolute left-0 top-0 h-full w-1 bg-[#E20913]"></div>
+            <div class="relative flex h-full min-h-[320px] flex-col justify-end p-7 sm:p-9 lg:min-h-[420px]">
+              <span class="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-white/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-blue-100 backdrop-blur-sm ring-1 ring-white/20">
+                <component :is="getCategoryIcon(featuredCategory.slug)" class="h-3.5 w-3.5" />
+                Featured family
+              </span>
+              <h3 class="max-w-md text-2xl font-black leading-tight text-white sm:text-3xl">
+                {{ featuredCategory.name }}
+              </h3>
+              <p class="mt-3 text-xs font-semibold uppercase tracking-[0.16em] text-blue-100/90">
+                {{ featuredCategory.products_count || '—' }} models in catalog
+              </p>
+              <span class="mt-6 inline-flex w-fit items-center gap-2 text-xs font-bold uppercase tracking-wider text-white transition group-hover:gap-3">
+                Browse family
+                <ArrowRight class="h-4 w-4 text-[#E20913]" />
+              </span>
+            </div>
+          </button>
+
+          <!-- Compact list -->
+          <div class="flex flex-col justify-center lg:col-span-5">
+            <ul class="divide-y divide-slate-200/90 border-y border-slate-200/90">
+              <li v-for="cat in categoryList" :key="cat.id">
+                <button
+                  type="button"
+                  class="group relative flex w-full items-center gap-4 py-4 text-left outline-none transition hover:bg-white/70 focus-visible:bg-white sm:gap-5 sm:py-5"
+                  @click="navigateToCategory(cat.slug)"
+                >
+                  <span
+                    class="absolute left-0 top-1/2 h-0 w-0.5 -translate-y-1/2 bg-[#E20913] transition-all duration-300 group-hover:h-8"
+                  ></span>
+                  <span
+                    class="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl bg-[#E8EEF8] shadow-sm ring-1 ring-slate-200 transition group-hover:ring-[#1865C0]/40"
+                  >
+                    <img
+                      :src="resolveCategoryImage(cat)"
+                      :alt="cat.name"
+                      loading="lazy"
+                      class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[15px] font-semibold text-[#042562] transition group-hover:text-[#1865C0]">
+                      {{ cat.name }}
+                    </span>
+                    <span class="mt-0.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                      {{ cat.products_count || '—' }} models
+                    </span>
+                  </span>
+                  <ArrowRight
+                    class="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-[#E20913]"
+                  />
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -377,6 +430,7 @@ import QuickViewModal from '@/components/common/QuickViewModal.vue';
 import catalogService from '@/services/catalogService';
 import { configService } from '@/services/configService';
 import { useSettingsStore } from '@/stores/settingsStore';
+import { resolveCategoryImage } from '@/utils/categoryImage';
 import {
   ArrowRight,
   FileSpreadsheet,
@@ -446,6 +500,9 @@ const getCategoryIcon = (slug) => {
     default: return Server;
   }
 };
+
+const featuredCategory = computed(() => categories.value[0] || null);
+const categoryList = computed(() => categories.value.slice(1, 6));
 
 const executeSearch = () => {
   const query = {};

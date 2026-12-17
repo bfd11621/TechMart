@@ -44,17 +44,21 @@
           :key="cat.id"
           class="corporate-card bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-card-hover transition-all duration-200 flex flex-col justify-between"
         >
-          <!-- Card Header Banner -->
-          <div class="p-6 bg-[#F8FAFC] border-b border-slate-100 flex items-start justify-between">
-            <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-xl bg-[#042562] text-white flex items-center justify-center flex-shrink-0 shadow-md">
-                <component :is="getCategoryIcon(cat.slug)" class="w-7 h-7 text-blue-300" />
+          <div class="relative h-36 overflow-hidden bg-[#E8EEF8]">
+            <img
+              :src="resolveCategoryImage(cat)"
+              :alt="cat.name"
+              loading="lazy"
+              class="h-full w-full object-cover"
+            />
+            <div class="absolute inset-0 bg-gradient-to-t from-[#042562]/75 to-transparent"></div>
+            <div class="absolute bottom-0 left-0 right-0 flex items-end gap-3 p-4">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white ring-1 ring-white/25 backdrop-blur-sm">
+                <component :is="getCategoryIcon(cat.slug)" class="h-5 w-5" />
               </div>
-              <div>
-                <h2 class="text-lg font-black text-[#042562] leading-snug">
-                  {{ cat.name }}
-                </h2>
-                <span class="inline-block text-xs font-semibold text-[#1865C0] mt-0.5">
+              <div class="min-w-0 text-white">
+                <h2 class="truncate text-lg font-black leading-snug">{{ cat.name }}</h2>
+                <span class="text-xs font-semibold text-blue-100">
                   {{ cat.products_count || '0' }} models in catalog
                 </span>
               </div>
@@ -113,6 +117,7 @@
 import { ref, computed, onMounted } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import catalogService from '@/services/catalogService';
+import { resolveCategoryImage } from '@/utils/categoryImage';
 import {
   Search,
   Server,
