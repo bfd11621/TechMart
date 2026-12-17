@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Public;
 
 use App\Http\Controllers\Controller;
+use App\Mail\AdminInquiryNotificationMail;
+use App\Mail\CustomerInquiryConfirmationMail;
 use App\Models\Inquiry;
 use App\Services\MailSettingsService;
 use Illuminate\Http\JsonResponse;
@@ -10,11 +12,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class ContactController extends Controller
 {
     /**
-     * Handle public contact / consultation inquiry submissions.
+     * Handle public contact / company registration submissions.
      */
     public function submit(Request $request): JsonResponse
     {
@@ -49,30 +52,35 @@ class ContactController extends Controller
 
         $reference = 'INQ-'.str_pad((string) $inquiry->id, 6, '0', STR_PAD_LEFT);
 
-        try {
-            MailSettingsService::applyFromDatabase();
-            $recipients = MailSettingsService::notificationRecipients();
-            if (!empty($recipients)) {
-                $body = implode("\n", [
-                    'Reference: '.$reference,
-                    'Type: '.$type,
-                    'Name: '.$inquiry->name,
-                    'Email: '.$inquiry->email,
-                    'Phone: '.($inquiry->phone ?: '—'),
-                    'Company: '.($inquiry->company ?: '—'),
-                    'Subject: '.$inquiry->subject,
-                    '',
-                    $inquiry->message,
-                ]);
-                Mail::raw($body, function ($message) use ($inquiry, $reference, $type, $recipients) {
-                    $label = $type === 'registration' ? 'Customer registration' : 'Contact inquiry';
-                    $message->to($recipients)
-                        ->replyTo($inquiry->email, $inquiry->name)
-                        ->subject($label.' '.$reference.' — '.$inquiry->name);
-                });
+        $mail = [
+            'sales_sent' => false,
+            'sales_recipients' => [],
+            'customer_sent' => false,
+            'customer_email' => $inquiry->email,
+        ];
+
+        MailSettingsService::applyFromDatabase();
+        $recipients = MailSettingsService::notificationRecipients();
+        $mail['sales_recipients'] = $recipients;
+
+        if (!empty($recipients)) {
+            try {
+                Mail::to($recipients)->send(new AdminInquiryNotificationMail($inquiry, $reference));
+                $mail['sales_sent'] = true;
+                Log::info("Dispatched sales inquiry email for {$reference} to ".implode(', ', $recipients));
+            } catch (Throwable $e) {
+                Log::warning("Inquiry sales mail failed for {$reference}: ".$e->getMessage());
             }
-        } catch (\Throwable $e) {
-            Log::warning('Inquiry mail failed for '.$reference.': '.$e->getMessage());
+        }
+
+        if (!empty($inquiry->email)) {
+            try {
+                Mail::to($inquiry->email)->send(new CustomerInquiryConfirmationMail($inquiry, $reference));
+                $mail['customer_sent'] = true;
+                Log::info("Dispatched customer inquiry confirmation for {$reference} to {$inquiry->email}");
+            } catch (Throwable $e) {
+                Log::warning("Inquiry customer mail failed for {$reference}: ".$e->getMessage());
+            }
         }
 
         $message = $type === 'registration'
@@ -82,6 +90,7 @@ class ContactController extends Controller
         return $this->successResponse([
             'reference_ticket' => $reference,
             'received_at' => $inquiry->created_at?->toIso8601String(),
-        ], $message);
+            'mail' => $mail,
+        ], $message, 200, ['mail' => $mail]);
     }
 }

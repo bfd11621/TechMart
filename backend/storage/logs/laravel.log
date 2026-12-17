@@ -3179,3 +3179,5 @@ Content-Transfer-Encoding: quoted-printable
 "} 
 [2026-12-17 09:14:29] local.INFO: Dispatched Admin RFQ notification email for RFQ-2026-DZTOX to sales@iracktech.com  
 [2026-12-17 09:14:30] local.INFO: Dispatched Customer RFQ confirmation email for RFQ-2026-DZTOX to nigus2012bh@gmail.com  
+[2026-12-17 11:07:29] local.INFO: Dispatched sales inquiry email for INQ-000004 to sales@iracktech.com  
+[2026-12-17 11:07:31] local.INFO: Dispatched customer inquiry confirmation for INQ-000004 to nigus2012bh@gmail.com  
