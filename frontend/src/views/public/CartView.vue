@@ -24,89 +24,95 @@
 
     <!-- Main Content Workspace -->
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <!-- Submission Confirmation Screen (Shown after successful submission) -->
+      <!-- Submission confirmation -->
       <div
         v-if="submissionSuccess"
-        class="bg-white rounded-2xl border border-slate-200 p-8 sm:p-12 shadow-lg max-w-3xl mx-auto text-center space-y-6"
+        class="mx-auto max-w-2xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_20px_60px_rgba(4,37,98,0.08)]"
       >
-        <div class="w-20 h-20 rounded-full bg-emerald-50 text-[#16A34A] mx-auto flex items-center justify-center ring-8 ring-emerald-100">
-          <CheckCircle2 class="w-10 h-10" />
-        </div>
-
-        <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-[#1865C0]">Quotation Request Dispatched</span>
-          <h2 class="text-2xl sm:text-3xl font-black text-[#042562] mt-1">
-            RFQ Submitted Successfully
-          </h2>
-          <p class="text-xs sm:text-sm text-slate-600 mt-2 max-w-lg mx-auto">
-            Your equipment bill-of-materials inquiry has been logged in our multi-store fulfillment network. A dedicated enterprise systems architect is preparing your formal quotation document.
-          </p>
-        </div>
-
-        <!-- RFQ Reference Number Box -->
-        <div class="p-5 rounded-xl bg-[#F0FDF4] border border-emerald-300 max-w-md mx-auto space-y-1">
-          <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider block">
-            Unique RFQ Reference Number
-          </span>
-          <span class="text-2xl font-black font-mono text-[#042562] block tracking-wider">
-            {{ submissionSuccess.rfq_number }}
-          </span>
-          <span
-            class="text-[11px] block"
-            :class="submissionSuccess.mail?.delivery_ok ? 'text-emerald-700' : 'text-amber-700'"
-          >
-            {{ mailStatusText }}
-          </span>
-        </div>
-
-        <!-- Next Steps Roadmap -->
-        <div class="text-left bg-[#F8FAFC] rounded-xl border border-slate-200 p-6 space-y-4">
-          <h4 class="text-xs font-black uppercase tracking-wider text-[#042562]">
-            Fulfillment Workflow & Next Steps
-          </h4>
-          <div class="space-y-3 text-xs text-slate-700">
-            <div class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-[#042562] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">1</span>
-              <div>
-                <strong class="text-[#042562]">Inventory & BOM Verification (Underway):</strong>
-                <p class="text-slate-500 text-[11px]">Our team checks real-time physical stock across Central HQ, Downtown, and Airport logistics centers.</p>
-              </div>
+        <div class="relative overflow-hidden bg-gradient-to-br from-[#042562] via-[#063485] to-[#1865C0] px-6 py-11 text-center text-white sm:px-10">
+          <div class="pointer-events-none absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:18px_18px]"></div>
+          <div class="relative">
+            <div class="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-400/20 ring-4 ring-emerald-300/30">
+              <CheckCircle2 class="h-8 w-8 text-emerald-300" />
             </div>
-            <div class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-[#1865C0] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">2</span>
-              <div>
-                <strong class="text-[#042562]">Formal Quotation Document with 30-Day Price Lock:</strong>
-                <p class="text-slate-500 text-[11px]">You will receive an official PDF quotation containing firm pricing, delivery lead times, and payment terms.</p>
-              </div>
-            </div>
-            <div class="flex items-start gap-3">
-              <span class="w-6 h-6 rounded-full bg-[#E20913] text-white flex items-center justify-center text-xs font-bold flex-shrink-0 mt-0.5">3</span>
-              <div>
-                <strong class="text-[#042562]">Conversion to Confirmed Sales Order:</strong>
-                <p class="text-slate-500 text-[11px]">Upon your approval of the quotation, an authorized administrator registers the confirmed order and schedules delivery.</p>
-              </div>
-            </div>
+            <h2 class="text-2xl font-black tracking-tight sm:text-3xl">
+              Your request has been received
+            </h2>
+            <p class="mx-auto mt-3 max-w-md text-sm text-blue-100/95">
+              Keep this reference for follow-up with our sales desk.
+            </p>
           </div>
         </div>
 
-        <!-- Actions -->
-        <div class="pt-4 flex flex-wrap items-center justify-center gap-4">
-          <button
-            @click="window.print()"
-            class="inline-flex items-center gap-2 bg-[#F4F6FA] hover:bg-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider px-5 py-2.5 rounded-lg border border-slate-300 transition-colors"
-          >
-            <Printer class="w-4 h-4 text-slate-600" />
-            <span>Print Acknowledgment</span>
-          </button>
+        <div class="space-y-6 px-6 py-8 sm:px-10">
+          <div class="rounded-2xl border border-[#042562]/10 bg-[#F4F6FA] px-5 py-6 text-center">
+            <span class="text-[11px] font-bold uppercase tracking-[0.2em] text-slate-500">Reference</span>
+            <div class="mt-2 flex flex-wrap items-center justify-center gap-2">
+              <span class="font-mono text-2xl font-black tracking-wider text-[#042562] sm:text-[1.75rem]">
+                {{ submissionSuccess.rfq_number }}
+              </span>
+              <button
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#042562] transition hover:border-[#1865C0] hover:text-[#1865C0]"
+                :title="copiedRef ? 'Copied' : 'Copy reference'"
+                @click="copyReference"
+              >
+                <Check class="h-3.5 w-3.5" v-if="copiedRef" />
+                <Copy class="h-3.5 w-3.5" v-else />
+                {{ copiedRef ? 'Copied' : 'Copy' }}
+              </button>
+            </div>
+            <p v-if="submissionSuccess.customer_email" class="mt-4 text-xs text-slate-500">
+              Confirmation email:
+              <span class="font-semibold text-[#042562]">{{ submissionSuccess.customer_email }}</span>
+            </p>
+          </div>
 
-          <router-link
-            to="/catalog"
-            @click="resetSubmission"
-            class="inline-flex items-center gap-2 bg-[#042562] hover:bg-[#063485] text-white text-xs font-bold uppercase tracking-wider px-6 py-2.5 rounded-lg transition-colors shadow"
-          >
-            <span>Return to Product Showroom</span>
-            <ArrowRight class="w-4 h-4" />
-          </router-link>
+          <div>
+            <p class="mb-3 text-[11px] font-bold uppercase tracking-[0.18em] text-slate-400">What happens next</p>
+            <ol class="space-y-3">
+              <li class="flex gap-3 rounded-xl border border-slate-100 bg-white px-3 py-3 text-left">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#042562] text-[11px] font-bold text-white">1</span>
+                <div>
+                  <p class="text-sm font-bold text-[#042562]">Review</p>
+                  <p class="text-xs text-slate-500">Sales checks stock for your line items.</p>
+                </div>
+              </li>
+              <li class="flex gap-3 rounded-xl border border-slate-100 bg-white px-3 py-3 text-left">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#1865C0] text-[11px] font-bold text-white">2</span>
+                <div>
+                  <p class="text-sm font-bold text-[#042562]">Formal quotation</p>
+                  <p class="text-xs text-slate-500">You receive a PDF with pricing and delivery terms.</p>
+                </div>
+              </li>
+              <li class="flex gap-3 rounded-xl border border-slate-100 bg-white px-3 py-3 text-left">
+                <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#E20913] text-[11px] font-bold text-white">3</span>
+                <div>
+                  <p class="text-sm font-bold text-[#042562]">Confirm</p>
+                  <p class="text-xs text-slate-500">Approve the quote to convert to a sales order.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-3 border-t border-slate-100 pt-6">
+            <button
+              type="button"
+              class="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-slate-700 transition hover:bg-[#F4F6FA]"
+              @click="window.print()"
+            >
+              <Printer class="h-4 w-4 text-slate-500" />
+              Print
+            </button>
+            <router-link
+              to="/catalog"
+              class="inline-flex items-center gap-2 rounded-lg bg-[#042562] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#063485]"
+              @click="resetSubmission"
+            >
+              Back to shop
+              <ArrowRight class="h-4 w-4" />
+            </router-link>
+          </div>
         </div>
       </div>
 
@@ -389,7 +395,7 @@
 </template>
 
 <script setup>
-import { computed, reactive, ref } from 'vue';
+import { reactive, ref } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import { useCartStore } from '@/stores/cartStore';
 import { useNotificationStore } from '@/stores/notificationStore';
@@ -404,6 +410,8 @@ import {
   Printer,
   ShieldCheck,
   AlertCircle,
+  Copy,
+  Check,
 } from 'lucide-vue-next';
 
 const cart = useCartStore();
@@ -412,34 +420,23 @@ const notify = useNotificationStore();
 const submitting = ref(false);
 const errorMessage = ref('');
 const submissionSuccess = ref(null);
+const copiedRef = ref(false);
+let copiedTimer = null;
 
-const mailStatusText = computed(() => {
-  const success = submissionSuccess.value;
-  if (!success) return '';
-
-  const mail = success.mail;
-  if (!mail) {
-    return success.message
-      || `Your RFQ is registered. Our sales desk will follow up with ${success.customer_email || 'you'}.`;
+const copyReference = async () => {
+  const refNo = submissionSuccess.value?.rfq_number;
+  if (!refNo) return;
+  try {
+    await navigator.clipboard.writeText(refNo);
+    copiedRef.value = true;
+    if (copiedTimer) clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(() => {
+      copiedRef.value = false;
+    }, 2000);
+  } catch {
+    notify.info(refNo);
   }
-
-  const parts = [];
-  if (mail.sales_sent && mail.sales_recipients?.length) {
-    parts.push(`Sales copy sent to ${mail.sales_recipients.join(', ')}`);
-  } else if (mail.sales_recipients?.length) {
-    parts.push('Sales desk will follow up (email notification could not be delivered)');
-  } else {
-    parts.push('Our sales desk will follow up');
-  }
-
-  if (mail.customer_sent && mail.customer_email) {
-    parts.push(`Confirmation sent to ${mail.customer_email}`);
-  } else if (mail.customer_email) {
-    parts.push(`Confirmation email to ${mail.customer_email} could not be delivered`);
-  }
-
-  return `${parts.join('. ')}.`;
-});
+};
 
 const form = reactive({
   customer_name: '',
@@ -485,19 +482,19 @@ const submitRfq = async () => {
     };
 
     const res = await rfqService.submitRfq(payload);
-    const mail = res.meta?.mail || null;
 
     submissionSuccess.value = {
-      rfq_number: res.data?.rfq_number || 'RFQ-2026-CONFIRMED',
+      rfq_number: res.data?.rfq_number || 'RFQ-CONFIRMED',
       customer_email: form.customer_email,
       customer_name: form.customer_name,
-      mail,
-      message: res.message || '',
     };
 
     cart.clearCart();
-    notify.success(res.message || 'Your Request for Quotation has been submitted.');
-    window.scrollTo({ top: 120, behavior: 'smooth' });
+    notify.success({
+      title: 'Your request has been received',
+      message: `Reference ${submissionSuccess.value.rfq_number}`,
+    }, 5200);
+    window.scrollTo({ top: 80, behavior: 'smooth' });
   } catch (err) {
     console.error('RFQ submission error', err);
     if (err.response?.data?.message) {

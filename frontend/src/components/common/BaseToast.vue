@@ -1,30 +1,45 @@
 <template>
-  <div class="fixed bottom-5 right-5 z-50 flex flex-col space-y-3 max-w-md w-full pointer-events-none">
+  <div class="pointer-events-none fixed bottom-5 right-5 z-50 flex w-full max-w-md flex-col space-y-3">
     <transition-group
-      enter-active-class="transform ease-out duration-300 transition"
+      enter-active-class="transform transition duration-300 ease-out"
       enter-from-class="translate-y-2 opacity-0 sm:translate-y-0 sm:translate-x-2"
       enter-to-class="translate-y-0 opacity-100 sm:translate-x-0"
-      leave-active-class="transition ease-in duration-200"
+      leave-active-class="transition duration-200 ease-in"
       leave-from-class="opacity-100"
       leave-to-class="opacity-0"
     >
       <div
         v-for="notification in store.notifications"
         :key="notification.id"
-        class="pointer-events-auto flex items-start p-4 rounded-lg shadow-lg border bg-white"
+        class="pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-4 shadow-lg"
         :class="borderClasses[notification.type]"
       >
-        <div class="flex-shrink-0 mr-3 mt-0.5">
-          <component :is="iconComponents[notification.type]" :class="['w-5 h-5', iconClasses[notification.type]]" />
+        <div class="mt-0.5 flex-shrink-0">
+          <component
+            :is="iconComponents[notification.type]"
+            :class="['h-5 w-5', iconClasses[notification.type]]"
+          />
         </div>
-        <div class="flex-1 mr-2 text-sm text-[#172033] font-normal leading-relaxed">
-          {{ notification.message }}
+        <div class="mr-1 min-w-0 flex-1">
+          <p
+            v-if="notification.title"
+            class="text-sm font-bold leading-snug text-[#042562]"
+          >
+            {{ notification.title }}
+          </p>
+          <p
+            class="text-sm leading-relaxed text-[#172033]"
+            :class="notification.title ? 'mt-0.5 text-xs text-slate-600' : 'font-medium'"
+          >
+            {{ notification.message }}
+          </p>
         </div>
         <button
+          type="button"
+          class="flex-shrink-0 rounded p-1 text-slate-400 transition-colors hover:text-slate-600"
           @click="store.removeNotification(notification.id)"
-          class="flex-shrink-0 text-slate-400 hover:text-slate-600 transition-colors p-1"
         >
-          <X class="w-4 h-4" />
+          <X class="h-4 w-4" />
         </button>
       </div>
     </transition-group>
@@ -52,9 +67,9 @@ const iconClasses = {
 };
 
 const borderClasses = {
-  success: 'border-[#16A34A]/30',
-  error: 'border-[#DC2626]/30',
-  warning: 'border-[#F59E0B]/30',
-  info: 'border-[#1865C0]/30',
+  success: 'border-emerald-200',
+  error: 'border-red-200',
+  warning: 'border-amber-200',
+  info: 'border-blue-200',
 };
 </script>
