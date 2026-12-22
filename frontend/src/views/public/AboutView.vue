@@ -61,63 +61,10 @@
               loading="lazy"
             />
           </div>
-
-          <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-md grid grid-cols-2 gap-4">
-            <div
-              v-for="(stat, idx) in aboutStats"
-              :key="`about-stat-${idx}`"
-              class="p-4 rounded-xl bg-[#F4F6FA] border border-slate-200"
-            >
-              <div
-                class="text-2xl sm:text-3xl font-black"
-                :class="statColors[idx % statColors.length]"
-              >
-                {{ stat.value }}
-              </div>
-              <div class="text-xs font-bold text-slate-800 mt-1">{{ stat.label }}</div>
-              <div v-if="stat.hint" class="text-[11px] text-slate-500">{{ stat.hint }}</div>
-            </div>
-          </div>
         </div>
       </div>
-
-      <div class="bg-[#F8FAFC] rounded-2xl border border-slate-200 p-8 md:p-12 space-y-8">
-        <div class="text-center max-w-xl mx-auto">
-          <span class="text-xs font-bold tracking-widest text-[#1865C0] uppercase">Accreditations & Compliance</span>
-          <h3 class="text-2xl font-black text-[#042562] mt-1">Certified Enterprise Standards</h3>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
-              <ShieldCheck class="w-6 h-6" />
-            </div>
-            <h4 class="text-xs font-black text-[#042562]">ISO 9001:2015</h4>
-            <p class="text-[11px] text-slate-500">Certified Quality Management System across supply chain and testing.</p>
-          </div>
-          <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
-              <Award class="w-6 h-6" />
-            </div>
-            <h4 class="text-xs font-black text-[#042562]">Tier III/IV Design</h4>
-            <p class="text-[11px] text-slate-500">Compliant with EIA-310-E and TIA-942 datacenter infrastructure standards.</p>
-          </div>
-          <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
-              <CheckCircle2 class="w-6 h-6" />
-            </div>
-            <h4 class="text-xs font-black text-[#042562]">Cisco Premier Partner</h4>
-            <p class="text-[11px] text-slate-500">Authorized enterprise routing, switching, and collaboration architects.</p>
-          </div>
-          <div class="bg-white p-6 rounded-xl border border-slate-200 text-center space-y-2">
-            <div class="w-12 h-12 rounded-xl bg-blue-50 text-[#042562] flex items-center justify-center mx-auto">
-              <Building2 class="w-6 h-6" />
-            </div>
-            <h4 class="text-xs font-black text-[#042562]">Dell Titanium Partner</h4>
-            <p class="text-[11px] text-slate-500">Direct volume allocations on PowerEdge compute and PowerStore arrays.</p>
-          </div>
-        </div>
-      </div>
+    
+      
 
       <section id="registration" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start scroll-mt-28">
         <div class="space-y-4">
@@ -137,29 +84,13 @@
         </div>
       </section>
 
-      <section id="contact" class="grid grid-cols-1 lg:grid-cols-2 gap-10 items-start">
-        <div class="space-y-4">
-          <span class="text-xs font-bold tracking-widest text-[#1865C0] uppercase">Visit the office</span>
-          <h2 class="text-2xl font-black text-[#042562]">Contact and location</h2>
-          <p class="text-sm text-slate-600 leading-relaxed">
-            3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa.
-          </p>
-          <p class="text-sm text-slate-700">
-            <a href="tel:+251946428560" class="font-bold text-[#042562]">+251 94 642 8560</a>
-            <span class="mx-2 text-slate-300">·</span>
-            <a href="mailto:sales@iracktech.com" class="font-bold text-[#1865C0]">sales@iracktech.com</a>
-          </p>
-          <p class="text-xs text-slate-500">Monday to Saturday, 8:30 AM – 6:00 PM EAT.</p>
-          <router-link to="/contact" class="inline-flex text-xs font-bold uppercase tracking-wider text-[#042562]">Send a message</router-link>
-        </div>
-        <OfficeMap />
-      </section>
+      
     </div>
   </PublicLayout>
 </template>
 
 <script setup>
-import { computed, ref, onMounted } from 'vue';
+import { ref, onMounted } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
 import OfficeMap from '@/components/public/OfficeMap.vue';
 import CustomerRegistrationForm from '@/components/public/CustomerRegistrationForm.vue';
@@ -173,19 +104,6 @@ import {
 } from 'lucide-vue-next';
 
 const contentData = ref({});
-const statColors = ['text-[#042562]', 'text-[#1865C0]', 'text-[#E20913]', 'text-[#16A34A]'];
-
-const defaultStats = [
-  { value: '500+', label: 'Enterprise Datacenters', hint: 'Equipped with iRACK enclosures' },
-  { value: '15,000+', label: 'Server Cabinets Deployed', hint: '42U & 48U high-density configurations' },
-  { value: '3 Hubs', label: 'Fulfillment Centers', hint: 'Central HQ, Downtown, Airport Terminal' },
-  { value: '99.999%', label: 'Hardware Reliability', hint: 'Strict factory pre-testing & burn-in' },
-];
-
-const aboutStats = computed(() => {
-  const stats = contentData.value?.sections_data?.stats;
-  return Array.isArray(stats) && stats.length ? stats : defaultStats;
-});
 
 onMounted(async () => {
   try {
