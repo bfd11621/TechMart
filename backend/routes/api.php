@@ -113,7 +113,7 @@ Route::prefix('v1')->group(function () {
             Route::get('/', [CategoryController::class, 'index'])->middleware('check.permission:categories.view');
             Route::post('/', [CategoryController::class, 'store'])->middleware('check.permission:categories.create');
             Route::get('/{category}', [CategoryController::class, 'show'])->middleware('check.permission:categories.view');
-            Route::put('/{category}', [CategoryController::class, 'update'])->middleware('check.permission:categories.update');
+            Route::match(['put', 'post'], '/{category}', [CategoryController::class, 'update'])->middleware('check.permission:categories.update');
             Route::patch('/{category}/status', [CategoryController::class, 'toggleStatus'])->middleware('check.permission:categories.update');
             Route::delete('/{category}', [CategoryController::class, 'destroy'])->middleware('check.permission:categories.delete');
         });

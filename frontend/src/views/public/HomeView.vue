@@ -474,6 +474,10 @@ const activeBanner = computed(() => {
 });
 
 const aboutVisualUrl = computed(() => {
+  const dedicated = merchandisingSettings.value?.home_about_image_url;
+  if (typeof dedicated === 'string' && dedicated.trim()) {
+    return dedicated.trim();
+  }
   return (
     activeBanner.value?.image_url
     || banners.value[0]?.image_url

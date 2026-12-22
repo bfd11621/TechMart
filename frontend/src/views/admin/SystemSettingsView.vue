@@ -545,6 +545,39 @@
             </div>
           </div>
 
+          <div class="space-y-3 border-t border-slate-100 pt-5">
+            <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider">Homepage About Image</h4>
+            <p class="text-[11px] text-slate-500">Shown on the home About section. Independent from hero banners.</p>
+            <div v-if="aboutImagePreview || formMerchandising.home_about_image_url" class="h-36 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+              <img
+                :src="aboutImagePreview || formMerchandising.home_about_image_url"
+                alt="Home About preview"
+                class="h-full w-full object-cover"
+              />
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="cursor-pointer rounded-lg bg-[#042562] px-3 py-1.5 text-xs font-bold text-white">
+                Upload image
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="onHomeAboutImageSelected" />
+              </label>
+              <button
+                v-if="aboutImagePreview || formMerchandising.home_about_image_url"
+                type="button"
+                class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600"
+                @click="clearHomeAboutImage"
+              >
+                Remove
+              </button>
+            </div>
+            <input
+              v-model="formMerchandising.home_about_image_url"
+              type="text"
+              placeholder="Or paste an image URL"
+              class="w-full rounded-lg border border-slate-300 bg-[#F4F6FA] px-3 py-2 text-xs"
+            />
+            <span class="text-[11px] text-slate-500">PNG, JPG, or WEBP. Max 4 MB. Save merchandising to apply.</span>
+          </div>
+
           <div class="flex justify-end pt-3 border-t border-slate-200">
             <button
               type="submit"
@@ -1103,7 +1136,26 @@ const formMerchandising = ref({
   show_featured_products: true,
   show_categories_grid: true,
   show_brand_carousel: true,
+  home_about_image_url: '',
 });
+const homeAboutImageFile = ref(null);
+const aboutImagePreview = ref('');
+const removeHomeAboutImage = ref(false);
+
+function onHomeAboutImageSelected(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  homeAboutImageFile.value = file;
+  aboutImagePreview.value = URL.createObjectURL(file);
+  removeHomeAboutImage.value = false;
+}
+
+function clearHomeAboutImage() {
+  homeAboutImageFile.value = null;
+  aboutImagePreview.value = '';
+  formMerchandising.value.home_about_image_url = '';
+  removeHomeAboutImage.value = true;
+}
 
 const formNavigation = ref({
   header_navigation: [],
@@ -1420,7 +1472,25 @@ async function saveCmsPage() {
 async function saveMerchandisingSettings() {
   saving.value = true;
   try {
-    await configService.updateGroup('merchandising', formMerchandising.value);
+    const payload = new FormData();
+    payload.append('settings[show_hero_banner]', formMerchandising.value.show_hero_banner ? '1' : '0');
+    payload.append('settings[show_featured_products]', formMerchandising.value.show_featured_products ? '1' : '0');
+    payload.append('settings[show_categories_grid]', formMerchandising.value.show_categories_grid ? '1' : '0');
+    payload.append('settings[show_brand_carousel]', formMerchandising.value.show_brand_carousel ? '1' : '0');
+    payload.append('settings[home_about_image_url]', formMerchandising.value.home_about_image_url || '');
+    if (homeAboutImageFile.value) {
+      payload.append('home_about_image', homeAboutImageFile.value);
+    }
+    if (removeHomeAboutImage.value) {
+      payload.append('remove_home_about_image', '1');
+    }
+    const res = await configService.updateGroup('merchandising', payload);
+    if (res?.data) {
+      formMerchandising.value = { ...formMerchandising.value, ...res.data };
+    }
+    homeAboutImageFile.value = null;
+    aboutImagePreview.value = formMerchandising.value.home_about_image_url || '';
+    removeHomeAboutImage.value = false;
     notify.success('Merchandising settings updated');
   } catch (err) {
     notify.error('Failed to update merchandising');

@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Services\AuditService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -64,7 +65,7 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): JsonResponse
     {
-        $data = $request->validated();
+        $data = $this->payloadWithImage($request, $request->validated());
         if (empty($data['slug'])) {
             $data['slug'] = Str::slug($data['name']);
         }
@@ -97,7 +98,7 @@ class CategoryController extends Controller
      */
     public function update(UpdateCategoryRequest $request, Category $category): JsonResponse
     {
-        $data = $request->validated();
+        $data = $this->payloadWithImage($request, $request->validated(), $category);
         if (empty($data['slug'])) {
             $data['slug'] = Str::slug($data['name']);
         }
@@ -151,5 +152,48 @@ class CategoryController extends Controller
         AuditService::log('CATEGORY_DELETED', null, ['name' => $name]);
 
         return $this->successResponse(null, "Category '{$name}' has been deleted.");
+    }
+
+    /**
+     * Attach uploaded cover, URL, or clear the stored image.
+     */
+    private function payloadWithImage(Request $request, array $data, ?Category $category = null): array
+    {
+        unset($data['image'], $data['remove_image']);
+
+        if ($request->boolean('remove_image')) {
+            $this->deleteStoredImage($category?->image_url);
+            $data['image_url'] = null;
+            return $data;
+        }
+
+        if ($request->hasFile('image')) {
+            $this->deleteStoredImage($category?->image_url);
+            $file = $request->file('image');
+            $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $path = $file->storeAs(
+                'categories',
+                'category-'.now()->format('YmdHis').'-'.Str::random(6).'.'.$extension,
+                'public'
+            );
+            $data['image_url'] = '/storage/'.$path;
+            return $data;
+        }
+
+        if (!array_key_exists('image_url', $data) || $data['image_url'] === null || $data['image_url'] === '') {
+            unset($data['image_url']);
+        }
+
+        return $data;
+    }
+
+    private function deleteStoredImage(?string $url): void
+    {
+        if (!is_string($url) || !str_starts_with($url, '/storage/categories/')) {
+            return;
+        }
+
+        $relative = ltrim(substr($url, strlen('/storage/')), '/');
+        Storage::disk('public')->delete($relative);
     }
 }

@@ -322,6 +322,7 @@ class ConfigurationService
             'show_featured_products' => ['type' => 'boolean', 'is_public' => true, 'description' => 'Display featured datacenter hardware section'],
             'show_categories_grid' => ['type' => 'boolean', 'is_public' => true, 'description' => 'Display 9-category hardware grid'],
             'show_brand_carousel' => ['type' => 'boolean', 'is_public' => true, 'description' => 'Display authorized manufacturer carousel'],
+            'home_about_image_url' => ['type' => 'string', 'is_public' => true, 'description' => 'Homepage About section image'],
 
             // Navigation Group
             'header_navigation' => ['type' => 'json', 'is_public' => true, 'description' => 'Top navigation menu items'],
@@ -391,6 +392,7 @@ class ConfigurationService
                 'show_featured_products' => true,
                 'show_categories_grid' => true,
                 'show_brand_carousel' => true,
+                'home_about_image_url' => '',
             ],
             'navigation' => [
                 'header_navigation' => [

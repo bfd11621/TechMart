@@ -54,6 +54,10 @@ class ConfigurationController extends Controller
             $settings = $this->applyCompanyLogo($request, $settings);
         }
 
+        if ($group === 'merchandising') {
+            $settings = $this->applyHomeAboutImage($request, $settings);
+        }
+
         try {
             $updated = $this->configService->updateSettingsGroup(
                 $group,
@@ -105,6 +109,42 @@ class ConfigurationController extends Controller
     {
         $current = SystemSetting::get('company_logo_url', '');
         if (!is_string($current) || !str_starts_with($current, '/storage/branding/')) {
+            return;
+        }
+
+        $relative = ltrim(substr($current, strlen('/storage/')), '/');
+        Storage::disk('public')->delete($relative);
+    }
+
+    /**
+     * Store or remove the homepage About section image.
+     */
+    private function applyHomeAboutImage(Request $request, array $settings): array
+    {
+        if ($request->boolean('remove_home_about_image')) {
+            $this->deleteStoredHomeAboutImage();
+            $settings['home_about_image_url'] = '';
+        }
+
+        if ($request->hasFile('home_about_image')) {
+            $request->validate([
+                'home_about_image' => ['file', 'max:4096', 'mimetypes:image/png,image/jpeg,image/webp'],
+            ]);
+
+            $this->deleteStoredHomeAboutImage();
+            $file = $request->file('home_about_image');
+            $extension = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+            $path = $file->storeAs('homepage', 'about-'.now()->format('YmdHis').'.'.$extension, 'public');
+            $settings['home_about_image_url'] = '/storage/'.$path;
+        }
+
+        return $settings;
+    }
+
+    private function deleteStoredHomeAboutImage(): void
+    {
+        $current = SystemSetting::get('home_about_image_url', '');
+        if (!is_string($current) || !str_starts_with($current, '/storage/homepage/')) {
             return;
         }
 

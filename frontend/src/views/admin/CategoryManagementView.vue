@@ -41,8 +41,14 @@
             <!-- Root Category Header Row -->
             <div class="flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-[#042562] text-white flex items-center justify-center font-bold text-xs shadow-xs">
-                  {{ root.name.substring(0, 2).toUpperCase() }}
+                <div class="w-11 h-11 rounded-lg overflow-hidden bg-[#042562] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
+                  <img
+                    v-if="root.image_url"
+                    :src="root.image_url"
+                    :alt="root.name"
+                    class="h-full w-full object-cover"
+                  />
+                  <span v-else>{{ root.name.substring(0, 2).toUpperCase() }}</span>
                 </div>
                 <div>
                   <div class="flex items-center gap-2">
@@ -194,6 +200,37 @@
           ></textarea>
         </div>
 
+        <div class="space-y-2">
+          <label class="block text-xs font-semibold text-[#172033] uppercase tracking-wider">
+            Cover image (home & categories)
+          </label>
+          <div v-if="imagePreview || form.image_url" class="h-28 overflow-hidden rounded-lg border border-slate-200 bg-slate-100">
+            <img :src="imagePreview || form.image_url" alt="Category cover" class="h-full w-full object-cover" />
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="cursor-pointer rounded-lg bg-[#042562] px-3 py-1.5 text-xs font-bold text-white">
+              Upload image
+              <input type="file" accept="image/png,image/jpeg,image/webp" class="hidden" @change="onCoverSelected" />
+            </label>
+            <button
+              v-if="imagePreview || form.image_url"
+              type="button"
+              class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-600"
+              @click="clearCover"
+            >
+              Remove
+            </button>
+          </div>
+          <input
+            v-model="form.image_url"
+            type="text"
+            placeholder="Or paste an image URL"
+            class="w-full rounded-md border border-slate-300 px-3 py-2 text-xs focus:outline-none focus:border-[#1865C0]"
+            @input="imageFile = null; imagePreview = ''"
+          />
+          <p class="text-[10px] text-slate-400">PNG, JPG, or WEBP. Max 4 MB. Used on the home hardware families and categories page.</p>
+        </div>
+
         <div class="grid grid-cols-2 gap-4">
           <BaseInput
             v-model.number="form.sort_order"
@@ -249,9 +286,45 @@ const form = ref({
   name: '',
   slug: '',
   description: '',
+  image_url: '',
   sort_order: 1,
   is_active: true,
 });
+const imageFile = ref(null);
+const imagePreview = ref('');
+const removeImage = ref(false);
+
+const onCoverSelected = (event) => {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  imageFile.value = file;
+  imagePreview.value = URL.createObjectURL(file);
+  removeImage.value = false;
+};
+
+const clearCover = () => {
+  imageFile.value = null;
+  imagePreview.value = '';
+  form.value.image_url = '';
+  removeImage.value = true;
+};
+
+const buildCategoryPayload = () => {
+  const payload = new FormData();
+  payload.append('name', form.value.name || '');
+  payload.append('slug', form.value.slug || '');
+  payload.append('description', form.value.description || '');
+  payload.append('sort_order', String(form.value.sort_order || 1));
+  payload.append('is_active', form.value.is_active ? '1' : '0');
+  if (form.value.parent_id) payload.append('parent_id', String(form.value.parent_id));
+  if (imageFile.value) {
+    payload.append('image', imageFile.value);
+  } else if (form.value.image_url) {
+    payload.append('image_url', form.value.image_url);
+  }
+  if (removeImage.value) payload.append('remove_image', '1');
+  return payload;
+};
 
 const defaultTree = [
   {
@@ -387,9 +460,13 @@ const openCreateModal = (parentId = null) => {
     name: '',
     slug: '',
     description: '',
+    image_url: '',
     sort_order: rootCategories.value.length + 1,
     is_active: true,
   };
+  imageFile.value = null;
+  imagePreview.value = '';
+  removeImage.value = false;
   modalOpen.value = true;
 };
 
@@ -401,20 +478,25 @@ const openEditModal = (cat) => {
     name: cat.name,
     slug: cat.slug,
     description: cat.description || '',
+    image_url: cat.image_url || '',
     sort_order: cat.sort_order || 1,
     is_active: cat.is_active,
   };
+  imageFile.value = null;
+  imagePreview.value = cat.image_url || '';
+  removeImage.value = false;
   modalOpen.value = true;
 };
 
 const saveCategory = async () => {
   modalLoading.value = true;
   try {
+    const payload = buildCategoryPayload();
     if (isEditing.value) {
-      const res = await adminCategoryService.updateCategory(activeCategory.value.id, form.value);
+      const res = await adminCategoryService.updateCategory(activeCategory.value.id, payload);
       notify.success(res.message);
     } else {
-      const res = await adminCategoryService.createCategory(form.value);
+      const res = await adminCategoryService.createCategory(payload);
       notify.success(res.message);
     }
     modalOpen.value = false;
