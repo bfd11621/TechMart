@@ -4,7 +4,7 @@
       v-if="customLogo"
       :src="customLogo"
       alt="Company logo"
-      :class="['object-contain', iconOnly ? 'w-9 h-9' : imageSizeClasses]"
+      :class="['object-contain', iconOnly ? 'w-11 h-11' : imageSizeClasses]"
     />
 
     <!-- Monogram Symbol (iR) -->
@@ -66,7 +66,7 @@
 
       <!-- TECH-MART line -->
       <div
-        class="font-extrabold uppercase tracking-[0.28em] text-[0.62em] leading-tight font-sans transition-colors"
+        class="font-extrabold uppercase tracking-[0.28em] text-[0.65em] leading-tight font-sans transition-colors"
         :class="isDarkVariant ? 'text-blue-200' : 'text-[#042562]'"
       >
         TECH-MART
@@ -76,11 +76,10 @@
 </template>
 
 <script setup>
-import { computed } from 'vue';
+import { computed, watchEffect } from 'vue';
 import { useSettingsStore } from '@/stores/settingsStore';
 
 const settings = useSettingsStore();
-const customLogo = computed(() => (props.forceBuiltin ? '' : settings.logoUrl));
 
 const props = defineProps({
   variant: {
@@ -112,13 +111,28 @@ const props = defineProps({
   },
 });
 
+const customLogo = computed(() => (props.forceBuiltin ? '' : settings.logoUrl));
+
+// Automatically sync the browser tab favicon with your exact uploaded logo
+watchEffect(() => {
+  if (typeof document === 'undefined' || !settings.logoUrl) return;
+
+  let link = document.querySelector("link[rel~='icon']");
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'icon';
+    document.head.appendChild(link);
+  }
+  link.href = settings.logoUrl;
+});
+
 const isDarkVariant = computed(() => props.variant === 'light');
 
 const layoutClasses = computed(() => {
   if (props.layout === 'stacked') {
     return 'flex-col gap-2 items-center text-center';
   }
-  return 'flex-row gap-3 items-center';
+  return 'flex-row gap-3.5 items-center';
 });
 
 const textAlignmentClasses = computed(() => {
@@ -131,42 +145,42 @@ const textAlignmentClasses = computed(() => {
 const symbolSizeClasses = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'w-8 h-9';
+      return 'w-9 h-10';
     case 'lg':
-      return 'w-14 h-16';
+      return 'w-16 h-[4.5rem]';
     case 'xl':
-      return 'w-20 h-24';
+      return 'w-24 h-28';
     case 'md':
     default:
-      return 'w-10 h-11';
+      return 'w-12 h-14';
   }
 });
 
 const imageSizeClasses = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'h-10 max-w-[160px]';
+      return 'h-12 max-w-[190px]';
     case 'lg':
-      return 'h-[4.25rem] max-w-[280px]';
+      return 'h-20 max-w-[320px]';
     case 'xl':
-      return 'h-24 max-w-[320px]';
+      return 'h-28 max-w-[360px]';
     case 'md':
     default:
-      return 'h-14 max-w-[220px]';
+      return 'h-16 max-w-[260px]';
   }
 });
 
 const irackTextSize = computed(() => {
   switch (props.size) {
     case 'sm':
-      return 'text-lg';
+      return 'text-xl';
     case 'lg':
-      return 'text-3xl';
-    case 'xl':
       return 'text-4xl';
+    case 'xl':
+      return 'text-5xl';
     case 'md':
     default:
-      return 'text-2xl';
+      return 'text-3xl';
   }
 });
 </script>

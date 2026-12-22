@@ -386,31 +386,55 @@
     </section>
 
     <!-- 9. Register + map -->
-    <section class="border-t border-slate-200 bg-white py-14">
-      <div class="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
-        <div class="flex flex-col justify-center space-y-4 rounded-3xl bg-[#F4F6FA] p-8">
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#E20913]">Registration</p>
-          <h2 class="text-2xl font-black text-[#042562]">Register your company</h2>
-          <p class="text-sm leading-relaxed text-slate-600">
-            Share procurement contacts so sales can prepare quotations and deliveries faster.
-          </p>
-          <router-link
-            to="/register"
-            class="inline-flex w-fit rounded-lg bg-[#042562] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white transition hover:bg-[#063485]"
-          >
-            Start registration
-          </router-link>
-        </div>
-        <div class="space-y-3">
-          <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1865C0]">Visit</p>
-          <h2 class="text-2xl font-black text-[#042562]">Office map</h2>
-          <p class="text-sm text-slate-600">
-            {{ settings.company?.company_address || '3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa' }}
-          </p>
-          <OfficeMap />
-        </div>
+<section class="border-t border-slate-200 bg-white py-14">
+  <div class="mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
+    <!-- Compact Registration Card -->
+    <div class="flex flex-col justify-center space-y-5 rounded-3xl border border-slate-200/80 bg-[#F4F6FA] p-8 shadow-sm lg:col-span-5">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#E20913]">Registration</p>
+        <h2 class="text-2xl font-black text-[#042562]">Register your company</h2>
+        <p class="text-sm leading-relaxed text-slate-600">
+          Share procurement contacts so sales can prepare quotations and deliveries faster.
+        </p>
       </div>
-    </section>
+
+      <ul class="space-y-2.5 border-t border-slate-200/80 pt-4 text-xs font-medium text-slate-700">
+        <li class="flex items-center gap-2.5">
+          <ShieldCheck class="h-4 w-4 shrink-0 text-[#1865C0]" />
+          <span>Faster formal quotation turnaround</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <Truck class="h-4 w-4 shrink-0 text-[#1865C0]" />
+          <span>Delivery & billing contacts saved on file</span>
+        </li>
+        <li class="flex items-center gap-2.5">
+          <Users class="h-4 w-4 shrink-0 text-[#1865C0]" />
+          <span>Dedicated sales engineer follow-up</span>
+        </li>
+      </ul>
+
+      <div class="pt-1">
+        <router-link
+          to="/register"
+          class="inline-flex w-fit items-center gap-2 rounded-full bg-[#042562] px-7 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-sm transition hover:bg-[#063485]"
+        >
+          <span>Start registration</span>
+          <ArrowRight class="h-4 w-4" />
+        </router-link>
+      </div>
+    </div>
+
+    <!-- Office Map -->
+    <div class="space-y-3 lg:col-span-7">
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-[#1865C0]">Visit</p>
+      <h2 class="text-2xl font-black text-[#042562]">Office map</h2>
+      <p class="text-sm text-slate-600">
+        {{ settings.company?.company_address || '3rd Floor, Wastina Commercial Center, General Wingate St, Addis Ababa' }}
+      </p>
+      <OfficeMap />
+    </div>
+  </div>
+</section>
 
     <QuickViewModal
       :is-open="quickViewOpen"
