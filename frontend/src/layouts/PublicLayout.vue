@@ -71,7 +71,7 @@
               class="group relative inline-flex items-center gap-2 rounded-lg bg-[#042562] px-3 py-2 text-white transition hover:bg-[#063485]"
             >
               <FileSpreadsheet class="h-4 w-4 text-blue-200 transition group-hover:scale-110" />
-              <span class="hidden text-xs font-bold uppercase tracking-wider sm:inline">RFQ</span>
+              <span class="hidden text-xs font-bold uppercase tracking-wider sm:inline">QUOTATION CART</span>
               <span
                 v-if="cart.uniqueItemCount > 0"
                 class="rounded-full bg-[#E20913] px-1.5 py-0.5 text-[10px] font-black"
@@ -256,7 +256,7 @@
               <li><router-link to="/register" class="hover:text-white transition-colors">Register company</router-link></li>
               <li><router-link to="/brands" class="hover:text-white transition-colors">Partners</router-link></li>
               <li><router-link to="/contact" class="hover:text-white transition-colors">Contact</router-link></li>
-              <li><router-link to="/cart" class="text-blue-300 hover:text-white font-semibold transition-colors">RFQ Cart</router-link></li>
+              <li><router-link to="/cart" class="text-blue-300 hover:text-white font-semibold transition-colors">QUOTATION CART</router-link></li>
               <li><router-link to="/admin/login" class="text-slate-400 hover:text-white transition-colors">Staff login</router-link></li>
             </ul>
           </div>

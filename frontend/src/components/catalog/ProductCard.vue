@@ -4,10 +4,8 @@
     v-if="viewMode === 'grid'"
     class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-card-hover transition-all duration-200 group relative"
   >
-    <!-- Card Header / Media -->
-    <div class="relative bg-[#F4F6FA] px-4 pt-10 pb-5 flex items-center justify-center h-[210px] border-b border-slate-100 overflow-hidden">
-      <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(24,101,192,0.08),transparent_68%)]"></div>
-
+    <!-- Card Header / Media (Pure White Background) -->
+    <div class="relative bg-white px-4 pt-10 pb-5 flex items-center justify-center h-[210px] border-b border-slate-200/80 overflow-hidden">
       <!-- Badges: Featured & Compact Expanding Availability Pill -->
       <div class="absolute top-3 left-3 flex flex-col items-start gap-1.5 z-10 pointer-events-auto">
         <span
@@ -70,14 +68,14 @@
         <img
           :src="imageUrl"
           :alt="product.name"
-          class="max-h-[158px] w-auto max-w-[92%] object-contain drop-shadow-[0_12px_22px_rgba(4,37,98,0.14)] group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+          class="max-h-[158px] w-auto max-w-[92%] object-contain group-hover:scale-[1.04] transition-transform duration-500 ease-out"
           loading="lazy"
         />
       </router-link>
     </div>
 
-    <!-- Card Body -->
-    <div class="p-5 flex-1 flex flex-col justify-between">
+    <!-- Card Body (Soft Cool Gray Background to separate from White Image Area) -->
+    <div class="bg-[#F4F6FA] p-5 flex-1 flex flex-col justify-between">
       <div>
         <!-- Brand & Model Row -->
         <div class="flex items-center justify-between text-xs mb-1.5">
@@ -105,7 +103,7 @@
         <!-- Key Features Snippet -->
         <ul
           v-if="product.key_features && product.key_features.length"
-          class="mt-3 space-y-1 text-[11px] text-slate-600 border-t border-slate-100 pt-2.5"
+          class="mt-3 space-y-1 text-[11px] text-slate-600 border-t border-slate-200/80 pt-2.5"
         >
           <li
             v-for="(f, i) in product.key_features.slice(0, 2)"
@@ -127,7 +125,7 @@
       </div>
 
       <!-- Card Footer Actions -->
-      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center gap-2">
+      <div class="mt-4 pt-3 border-t border-slate-200/80 flex items-center gap-2">
         <button
           @click="addToCart"
           class="flex-1 inline-flex items-center justify-center gap-1.5 bg-[#042562] hover:bg-[#063485] text-white py-2 px-3 rounded-lg text-xs font-bold uppercase tracking-wider transition-colors shadow-sm"
@@ -138,7 +136,7 @@
 
         <router-link
           :to="'/product/' + (product.slug || product.id)"
-          class="p-2 text-slate-500 hover:text-[#1865C0] hover:bg-slate-100 rounded-lg transition-colors"
+          class="p-2 text-slate-500 hover:text-[#1865C0] hover:bg-white rounded-lg transition-colors"
           title="View Technical Specs"
         >
           <ArrowRight class="w-4 h-4" />
@@ -152,8 +150,8 @@
     v-else
     class="corporate-card bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row hover:shadow-card-hover transition-all duration-200 group"
   >
-    <!-- Image Column -->
-    <div class="relative bg-[#F8FAFC] p-6 md:w-64 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-100 flex-shrink-0">
+    <!-- Image Column (Pure White Background) -->
+    <div class="relative bg-white p-6 md:w-64 flex items-center justify-center border-b md:border-b-0 md:border-r border-slate-200/80 flex-shrink-0">
       <span
         v-if="product.is_featured"
         class="absolute top-3 left-3 inline-flex items-center w-auto bg-[#E20913] text-white text-[10px] font-black uppercase px-2 py-0.5 rounded shadow-xs tracking-wider z-10"
@@ -174,8 +172,8 @@
       </router-link>
     </div>
 
-    <!-- Information Column -->
-    <div class="p-6 flex-1 flex flex-col justify-between">
+    <!-- Information Column (Soft Cool Gray Background) -->
+    <div class="bg-[#F4F6FA] p-6 flex-1 flex flex-col justify-between">
       <div>
         <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
           <div class="flex items-center gap-2">
@@ -233,7 +231,7 @@
       </div>
 
       <!-- Action Footer -->
-      <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+      <div class="mt-4 pt-4 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <button
             type="button"
@@ -258,7 +256,7 @@
         <div class="flex items-center gap-3">
           <router-link
             :to="'/product/' + (product.slug || product.id)"
-            class="text-xs font-bold text-[#1865C0] hover:text-[#042562] px-3 py-2 rounded-lg hover:bg-slate-50 transition-colors flex items-center gap-1"
+            class="text-xs font-bold text-[#1865C0] hover:text-[#042562] px-3 py-2 rounded-lg hover:bg-white transition-colors flex items-center gap-1"
           >
             <span>Datasheet & Specs</span>
             <ArrowRight class="w-3.5 h-3.5" />
